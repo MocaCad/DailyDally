@@ -155,7 +155,11 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
 .opts button[aria-pressed="true"]{border-color:var(--blue);background:rgba(28,176,246,.1);color:#bfe7ff}
 .opts button.right{border-color:var(--good);background:rgba(88,204,2,.12);color:#c7f59f}
 .opts button.wrong{border-color:var(--bad);background:rgba(255,75,75,.1);color:#ffc0c0;animation:shake .35s}
-.mic{width:120px;height:120px;border-radius:50%;margin:16px auto;display:grid;place-items:center;font-size:48px;background:rgba(28,176,246,.12);border:3px solid var(--blue);animation:ripple 2s infinite}
+.mic{width:120px;height:120px;border-radius:50%;margin:16px auto 6px;display:grid;place-items:center;font-size:48px;background:rgba(28,176,246,.12);border:3px solid var(--blue);animation:ripple 2s infinite;cursor:pointer}
+.mic.rec{background:rgba(255,75,75,.22);border-color:var(--bad);animation:ripred 1.2s infinite}
+@keyframes ripred{0%{box-shadow:0 0 0 0 rgba(255,75,75,.5)}100%{box-shadow:0 0 0 28px rgba(255,75,75,0)}}
+.mic:disabled{opacity:.4;animation:none;cursor:not-allowed}
+#micState{text-align:center;margin:0 0 12px}
 @keyframes ripple{0%{box-shadow:0 0 0 0 rgba(28,176,246,.45)}100%{box-shadow:0 0 0 26px rgba(28,176,246,0)}}
 .lv-foot{border-top:2px solid var(--line);padding:16px 20px calc(16px + env(safe-area-inset-bottom));transition:background .2s}
 .lv-foot .lv-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -452,7 +456,7 @@ const ULES=ui=>ALL.filter(t=>t.phase===ui);
 
 /* state */
 const KEY="syed-roadmap-v1";
-const DEF={done:{},check:{},bonus:{},start:"2026-11-30",pFrom:"2026-12-07",pTo:"2026-12-18",days:[1,3,6],log:"",chat:[],v:3};
+const DEF={done:{},check:{},bonus:{},say:{},start:"2026-11-30",pFrom:"2026-12-07",pTo:"2026-12-18",days:[1,3,6],log:"",chat:[],v:3};
 let S=load();
 function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!r||r.v!==3)return Object.assign({},DEF,{done:{},check:{},bonus:{},chat:[],log:(r&&r.log)||""}); /* new curriculum: fresh start */
@@ -562,7 +566,7 @@ function startLesson(t){
   LV={t,step:0,ticks:new Set(),pick:null,state:"idle",review:isDone(t),tries:0};
   $("#lv").classList.add("on");document.body.style.overflow="hidden";renderStep();
 }
-function closeLesson(){$("#lv").classList.remove("on");document.body.style.overflow="";LV=null;renderAll()}
+function closeLesson(){MIC.stop();$("#lv").classList.remove("on");document.body.style.overflow="";LV=null;renderAll()}
 $("#lvX").onclick=closeLesson;
 function setFoot(kind,html,label,cls,disabled){const f=$("#lvFoot");f.className="lv-foot "+(kind||"");$("#lvFb").innerHTML=html||"";const g=$("#lvGo");g.textContent=label;g.className="big "+(cls||"");g.disabled=!!disabled}
 function renderStep(){
@@ -589,13 +593,17 @@ function renderStep(){
     b.querySelectorAll(".opts button").forEach(btn=>btn.onclick=()=>{if(LV.state!=="idle")return;LV.pick=+btn.dataset.i;b.querySelectorAll(".opts button").forEach(x=>x.setAttribute("aria-pressed",x===btn));setFoot("","","Check","",false)});
     setFoot("","","Check","",true);
   } else if(s==="say"){
+    const prev=(S.say||{})[t.id]||"";
     b.innerHTML=`<div class="lv-kicker">Say it out loud</div><h2>Explain it, no notes</h2>
-      <div class="speech">${pix("",72)}<div class="bubble"><b>${esc(L.say)}</b><br><span class="ev">Say your answer out loud, or record a voice note. This is the interview skill.</span></div></div>
-      <div class="mic">🎙️</div><div id="sayAi"></div>`;
+      <div class="speech">${pix("",72)}<div class="bubble"><b>${esc(L.say)}</b><br><span class="ev">Tap the mic and explain out loud, like you would to a judge. Then fact-check your answer.</span></div></div>
+      <button class="mic" id="micBtn" aria-label="Start recording">🎙️</button><p class="ev" id="micState">Getting the mic ready…</p>
+      <audio id="micAudio" controls hidden style="width:100%;margin-bottom:10px"></audio>
+      <textarea id="sayTxt" placeholder="Your words appear here as you speak. You can also type, or fix mistakes.">${esc(prev)}</textarea>
+      <div class="controls" style="margin-top:10px"><button class="btn pri" id="factBtn">✅ Fact-check my answer</button></div>
+      <div id="sayOut" class="bubble" hidden style="white-space:pre-wrap;margin-top:12px"></div>`;
     setFoot("","","I explained it","green");
-    getSample().then(sm=>{const box=$("#sayAi");if(!sm||!box||!LV)return;box.innerHTML=`<textarea id="sayTxt" placeholder="Optional: type your explanation and get feedback from Claude"></textarea><p><button class="btn" id="sayBtn">Get feedback</button></p><div id="sayOut" class="bubble" hidden style="white-space:pre-wrap"></div>`;
-      $("#sayBtn").onclick=async()=>{const txt=$("#sayTxt").value.trim();if(!txt)return;const o=$("#sayOut");o.hidden=false;o.textContent="Thinking…";
-        try{await sm(`You are a friendly coding interviewer. The student (Year 11, Lahore) was asked: "${L.say}" about the lesson "${t.text}". Their answer: "${txt}". In under 90 words: say what was right, the one thing missing or wrong, and one follow-up question a judge might ask. Plain text.`,{cache:false,onText:({text})=>{o.textContent=text}})}catch(e){o.textContent="Feedback couldn't load right now."}}});
+    setupMic();
+    $("#factBtn").onclick=()=>factCheck(t,L);
   } else {
     const st=streak().s;
     b.innerHTML=`<div class="done-screen">${pix("happy jump",130).replace('class="pix','style="margin:0 auto" class="pix')}<h2>${LV.review?"Review complete!":"Lesson complete!"}</h2><p class="ev">${esc(t.text)}</p>
@@ -614,13 +622,73 @@ $("#lvGo").onclick=()=>{
   if(s==="check"&&LV.state==="no"){renderStep();return}
   if(s==="say"&&!LV.review){S.done[LV.t.id]=iso(today());save();pushWidget()}
   if(s==="done"){closeLesson();return}
-  LV.step++;renderStep();
+  MIC.stop();LV.step++;renderStep();
 };
 function countUp(el,to){const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/900);el.textContent="+"+Math.round(to*p*(2-p));if(p<1)requestAnimationFrame(f)})(t0)}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
   const cols=["#fce42a","#58cc02","#1cb0f6","#ff4b4b","#c9a6ff","#ff9600"];const P=[...Array(140)].map(()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*6|0],a:Math.random()*6}));
   const t0=performance.now();(function f(n){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
     if(n-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
+
+/* ---------- MIC + FACT-CHECK ---------- */
+let MIC={stop(){}};
+let _dict;function getDictation(){if(_dict!==undefined)return Promise.resolve(_dict);
+  if(!window.claude||typeof window.claude.use!=="function"){_dict=null;return Promise.resolve(null)}
+  return window.claude.use("dictation").then(d=>(_dict=d||null)).catch(()=>(_dict=null))}
+async function speechAvailable(){const C=native();if(!C)return false;try{const r=await C.nativePromise("WidgetBridge","speechAvailable",{});return !!(r&&r.available)}catch(e){return false}}
+function appendSay(txt){const ta=$("#sayTxt");if(!ta||!txt)return;const cur=ta.value;ta.value=cur?(cur.replace(/\s+$/,"")+" "+txt.trim()):txt.trim()}
+async function setupMic(){
+  MIC.stop();const btn=$("#micBtn"),st=$("#micState");if(!btn)return;
+  const dict=await getDictation();
+  const mode=dict?"dict":(await speechAvailable())?"stt":(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)?"rec":"none";
+  if(!$("#micBtn"))return;
+  let on=false,t0=0,tick=null;
+  const setOn=v=>{on=v;btn.classList.toggle("rec",v);btn.textContent=v?"⏹":"🎙️";btn.setAttribute("aria-label",v?"Stop recording":"Start recording");
+    clearInterval(tick);if(v){t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);st.textContent=`Recording… ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} · tap to stop`},500)}};
+  const ready={dict:"Tap the mic and speak. Your words are typed out live.",stt:"Tap the mic and speak. Your words are typed out when you pause.",rec:"Tap the mic to record yourself. Listen back, then type your key points below.",none:"No microphone here: type your explanation below."}[mode];
+  st.textContent=ready;if(mode==="none"){btn.disabled=true;return}
+  if(mode==="dict"){
+    const offs=[dict.onFinal(({text})=>appendSay(text)),dict.onPartial(({text})=>{if(on&&text)st.textContent="… "+text}),
+      dict.onState(({state,reason})=>{if(state==="idle"){setOn(false);st.textContent=reason==="not_granted"?"Mic blocked. Allow it in this page's Permissions menu, or type below.":reason==="unavailable"?"Dictation isn't available here. Type below instead.":"Done. Check the text, then fact-check it."}})];
+    btn.onclick=()=>{if(dict.active()){dict.stop();return}
+      dict.start().then(()=>setOn(true)).catch(e=>{setOn(false);st.textContent=e&&e.code==="not_granted"?"Mic blocked. Type your answer below.":"Couldn't start the mic. Try again, or type below."})};
+    MIC={stop(){try{offs.forEach(f=>f());if(dict.active())dict.stop()}catch(e){}clearInterval(tick)}};
+  } else if(mode==="stt"){
+    const C=native();
+    btn.onclick=async()=>{if(on){setOn(false);try{await C.nativePromise("WidgetBridge","stopListening",{})}catch(e){}st.textContent="Done. Check the text, then fact-check it.";return}
+      setOn(true);let quiet=0;
+      while(on&&$("#micBtn")){let r;try{r=await C.nativePromise("WidgetBridge","listen",{lang:"en-US"})}catch(e){setOn(false);st.textContent=String(e&&e.message||e).includes("not_granted")?"Mic permission was denied. Allow it in Settings → Apps → DailyDally.":"Speech-to-text failed. Type your answer below.";break}
+        if(r&&r.text){appendSay(r.text);quiet=0}else if(r&&r.error&&![6,7].includes(r.error)){setOn(false);st.textContent="Speech-to-text stopped (code "+r.error+"). Type the rest below.";break}else if(++quiet>=3){setOn(false);st.textContent="Stopped after a long silence. Tap to carry on.";break}}};
+    MIC={stop(){if(on){on=false;try{C.nativePromise("WidgetBridge","stopListening",{})}catch(e){}}clearInterval(tick)}};
+  } else {
+    let rec=null,stream=null,chunks=[];
+    btn.onclick=async()=>{if(on){try{rec.stop()}catch(e){}return}
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.textContent="Mic permission was denied. Type your answer below.";return}
+      chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());setOn(false);const a=$("#micAudio");if(a){a.src=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));a.hidden=false}
+        st.textContent="Listen back ▶, then type your main points below and fact-check them."};
+      rec.start();setOn(true)};
+    MIC={stop(){try{if(rec&&rec.state==="recording")rec.stop()}catch(e){}clearInterval(tick)}};
+  }
+}
+function factPrompt(t,L,txt){return `You are a strict but kind tutor fact-checking a Year 11 student's spoken explanation. It was transcribed from speech, so ignore filler words and small transcription slips.
+Lesson: "${t.text}". What the lesson teaches: ${L.learn}
+Question he answered: "${L.say}"
+His answer: "${txt}"
+Reply in plain text, under 150 words, in exactly these four parts:
+✓ Correct: what he got right.
+✗ Wrong or unclear: quote his words and give the correct fact (say "Nothing" if none).
+➕ Missing: the single most important thing he left out.
+🎤 Follow-up: one question a judge might ask next.`}
+async function factCheck(t,L){
+  const txt=($("#sayTxt").value||"").trim();if(txt.length<15){toast("Say or type your explanation first");return}
+  S.say=S.say||{};S.say[t.id]=txt;save();
+  const sample=await getSample(),out=$("#sayOut");
+  if(!sample){openShare(factPrompt(t,L,txt),"Fact-check with Claude","Send this to the Claude app. It checks your explanation and tells you what was right, wrong or missing.");return}
+  out.hidden=false;out.textContent="Checking your answer…";
+  try{await sample(factPrompt(t,L,txt),{cache:false,onText:({text})=>{out.textContent=text}})}
+  catch(e){out.textContent=e&&e.code==="rate_limited"?"Too many checks right now. Try again in a minute.":"Couldn't reach Claude. Try again."}
+}
 
 /* ---------- PROGRESS ---------- */
 function renderProg(){

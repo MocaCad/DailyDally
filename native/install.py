@@ -24,9 +24,19 @@ for name, label, res in [("DDWidgetLarge", "DailyDally upcoming", "dd_widget_lar
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/{res}" />
         </receiver>'''
+# Microphone for the say-it step, and permission to find the tablet's speech-to-text service.
+extra = """
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+    </queries>
+"""
+if "RECORD_AUDIO" not in text:
+    text = re.sub(r"(\s*)</manifest>", extra + r"\1</manifest>", text, count=1)
 if "DDWidgetLarge" not in text:
     text = re.sub(r"(\s*)</application>", receivers + r"\1</application>", text, count=1)
-    manifest.write_text(text)
+manifest.write_text(text)
 # Every build gets a higher version number, so a new APK installs over the old one.
 import os
 run = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))

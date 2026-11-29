@@ -1,22 +1,31 @@
 package com.mocacad.dailydally;
 
+import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 
 /** Links the web app with the widgets, the clipboard and Android's share menu. */
-@CapacitorPlugin(name = "WidgetBridge")
+@CapacitorPlugin(name = "WidgetBridge", permissions = { @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }) })
 public class WidgetBridge extends Plugin {
     /** Set when the widget's play button opened the app; the web app reads it once. */
     static volatile boolean pendingStart = false;
@@ -56,6 +65,78 @@ public class WidgetBridge extends Plugin {
         Intent chooser = Intent.createChooser(send, call.getString("title", "Share"));
         getActivity().startActivity(chooser);
         call.resolve();
+    }
+
+    /* ---------- speech to text (uses the tablet's own speech service, if it has one) ---------- */
+    private SpeechRecognizer recognizer;
+
+    @PluginMethod
+    public void speechAvailable(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("available", SpeechRecognizer.isRecognitionAvailable(getContext()));
+        call.resolve(r);
+    }
+
+    /** Listens for one stretch of speech and resolves with the words heard. */
+    @PluginMethod
+    public void listen(PluginCall call) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", call, "micPermsCallback");
+        } else {
+            startListening(call);
+        }
+    }
+
+    @PermissionCallback
+    private void micPermsCallback(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) startListening(call);
+        else call.reject("not_granted");
+    }
+
+    private void startListening(final PluginCall call) {
+        final String lang = call.getString("lang", "en-US");
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (recognizer != null) recognizer.destroy();
+                recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+                recognizer.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle b) {}
+                    @Override public void onBeginningOfSpeech() {}
+                    @Override public void onRmsChanged(float v) {}
+                    @Override public void onBufferReceived(byte[] b) {}
+                    @Override public void onEndOfSpeech() {}
+                    @Override public void onPartialResults(Bundle b) {}
+                    @Override public void onEvent(int t, Bundle b) {}
+                    @Override public void onError(int error) {
+                        JSObject r = new JSObject();
+                        r.put("text", "");
+                        r.put("error", error);
+                        call.resolve(r);
+                    }
+                    @Override public void onResults(Bundle results) {
+                        ArrayList<String> list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        JSObject r = new JSObject();
+                        r.put("text", list != null && !list.isEmpty() ? list.get(0) : "");
+                        call.resolve(r);
+                    }
+                });
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+                recognizer.startListening(intent);
+            } catch (Exception e) {
+                call.reject("speech_failed: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void stopListening(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (recognizer != null) recognizer.stopListening();
+            call.resolve();
+        });
     }
 
     /** Saves text to a file and opens the share menu with it (used for backups). */
