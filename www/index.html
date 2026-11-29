@@ -51,7 +51,7 @@ h3{font-size:16.5px;margin:0 0 6px}
 .bar>i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:9px;background:rgba(255,255,255,.35)}
 .bar>u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .btn{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:700 14px inherit;cursor:pointer}
-.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.danger{color:var(--bad)}
+.btn:hover{border-color:var(--mute)}label.btn{display:inline-block;font:700 14px/1.2 inherit}.btn:disabled{opacity:.6;cursor:not-allowed;background:var(--panel2)!important;color:var(--mute)!important;border-color:var(--line)!important}.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.danger{color:var(--bad)}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .big{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-bottom:5px solid #b8a400;border-radius:16px;padding:14px 26px;font:900 16px inherit;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:filter .15s}
 .big:hover{filter:brightness(1.06)}.big:active{transform:translateY(3px);border-bottom-width:2px}
@@ -230,6 +230,21 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
 .rules li::before{content:counter(r);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:900;display:grid;place-items:center;font-size:14px}
 .rules li b{display:block}.rules li span{color:var(--mute);font-size:14.5px}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.dayp{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dayp button{width:46px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);font:800 13px inherit;cursor:pointer}
+.dayp button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.mp{display:flex;flex-direction:column;gap:8px}
+.mp h3{display:flex;gap:10px;align-items:center}
+.mp h3 small{font-size:12px;font-weight:900;background:var(--panel2);color:var(--mute);padding:3px 8px;border-radius:8px}
+.mp.done{border-color:var(--good)}
+.mp .links{display:flex;gap:8px;flex-wrap:wrap}
+.mp .links a{font-size:13.5px;font-weight:800;text-decoration:none;color:var(--blue);border:2px solid #20425a;border-radius:10px;padding:6px 10px}
+.mp .btn{align-self:flex-start}
+.lockbar{display:flex;gap:14px;align-items:center;border-style:dashed}
+dialog#share{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:20px;width:min(640px,94vw);padding:20px}
+dialog#share::backdrop{background:rgba(0,0,0,.7)}
+dialog#share textarea{min-height:200px;font:13px/1.5 ui-monospace,Menlo,monospace}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:90vw;box-shadow:0 4px 0 #b8a400}
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -240,6 +255,7 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
   <div class="chips"><span id="cStreak" title="Day streak">🔥 0</span><span title="Total XP">⚡ <b id="cXp">0</b></span></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-v="learn" aria-selected="true"><span>🏠</span><em>Learn</em></button>
+    <button role="tab" data-v="morepy"><span>🐍</span><em>More Python</em></button>
     <button role="tab" data-v="prog"><span>📈</span><em>Progress</em></button>
     <button role="tab" data-v="plan"><span>🤖</span><em>Planner</em></button>
     <button role="tab" data-v="journal"><span>✒️</span><em>Journal</em></button>
@@ -259,9 +275,15 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
   </div>
 </section>
 
+<section class="view" id="morepy">
+  <h1>More Python</h1>
+  <p class="lead">The rest of <a href="https://github.com/Asabeneh/30-Days-Of-Python" target="_blank" rel="noopener">30 Days of Python</a>, plus the harder exercises you skipped. These are extras alongside the main path, not required. Each one earns bonus XP and counts towards your streak.</p>
+  <div id="mpBody"></div>
+</section>
+
 <section class="view" id="prog">
   <h1>Your progress</h1>
-  <p class="lead">You only compete with yourself. Fridays and the exam pause never break your streak.</p>
+  <p class="lead">You only compete with yourself. Rest days and the exam pause never break your streak.</p>
   <div class="grid g3">
     <div class="card stat"><b id="sDone">0%</b><span>of the path done</span><div class="bar" style="margin-top:10px"><i id="sDoneBar"></i><u id="sPlanMark"></u></div><div class="lvl" id="sStatus"></div></div>
     <div class="card stat"><b>🔥 <span id="sStreak">0</span></b><span>day streak</span><div class="lvl" id="sBest"></div></div>
@@ -294,8 +316,13 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
   </div>
   <div class="card" id="planOff">
     <h3>The planner runs inside Claude</h3>
-    <p class="ev">This app can't reach Claude directly. Copy your progress, paste it into the Claude app, and ask for a plan. You get the same planner.</p>
-    <div class="controls" style="margin-top:12px"><button class="btn pri" id="copyCtx">Copy my progress for Claude</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>
+    <p class="ev">This app can't talk to Claude directly, so it hands your progress to the Claude app. Pick a question below, then tap <b>Send to Claude app</b> and choose Claude.</p>
+    <div class="suggest" id="offAsk">
+      <button data-q="Plan my week. Tell me which lesson to do on which of my study days.">📅 Plan my week</button>
+      <button data-q="I have a busy day tomorrow. What's the minimum I should do to keep my streak?">⏱ Busy day</button>
+      <button data-q="Quiz me with 3 questions on the last lesson I completed, one at a time, like a judge would ask.">🎤 Mock interview</button>
+      <button data-q="Which weak point should I focus on most right now, and why?">🎯 Biggest weakness</button>
+    </div>
   </div>
 </section>
 
@@ -331,6 +358,7 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
     <p class="lead">No laptop needed. Everything on the path runs in your tablet's browser. A Bluetooth or keyboard cover makes typing code much easier, so it's worth borrowing one if you can.</p>
     <div class="card" style="overflow-x:auto"><table>
       <tr><th>Tool</th><th>What it replaces</th><th>Used in</th></tr>
+      <tr><td><a href="https://github.com/Asabeneh/30-Days-Of-Python" target="_blank" rel="noopener"><b>30 Days of Python</b></a></td><td>The course book for Unit 1 and the More Python page. Each lesson links to the right day.</td><td>Unit 1, More Python</td></tr>
       <tr><td><a href="https://jupyter.org/try-jupyter/lab/" target="_blank" rel="noopener"><b>JupyterLite</b></a></td><td>Python with NumPy and matplotlib, in the browser. Your notebooks save in the browser.</td><td>Units 1 and 6</td></tr>
       <tr><td><a href="https://pythontutor.com/visualize.html" target="_blank" rel="noopener"><b>Python Tutor</b></a></td><td>A debugger that steps through Python or JavaScript line by line.</td><td>Units 1 and 2</td></tr>
       <tr><td><a href="https://codepen.io/pen/" target="_blank" rel="noopener"><b>CodePen</b></a></td><td>An HTML, CSS and JS editor with a live preview and console.</td><td>Units 2, 3, 5 and 6</td></tr>
@@ -363,19 +391,33 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
   <div data-sub="set" hidden>
     <h1>Settings</h1>
     <div class="grid g2">
+      <div class="card"><h3>Study days</h3>
+        <p class="ev">Pick the days you do a lesson. Other days are rest days: no nagging, and your streak stays safe.</p>
+        <div class="dayp" id="dayPick"></div>
+        <div class="controls" style="margin-top:10px"><button class="btn" data-pace="1,3,6">Relaxed · 3 a week</button><button class="btn" data-pace="1,2,4,6">Steady · 4</button><button class="btn" data-pace="1,2,3,4,6">Fast · 5</button></div>
+        <p class="ev" id="paceInfo"></p></div>
       <div class="card"><h3>Dates</h3>
         <div class="controls" style="margin-top:10px"><label class="field">Path starts<input type="date" id="startDate"></label></div>
         <div class="controls" style="margin-top:10px"><label class="field">Pause from<input type="date" id="pFrom"></label><label class="field">Pause to<input type="date" id="pTo"></label></div>
         <p class="ev">During the pause there are no lessons and no nagging, and your streak is frozen.</p></div>
       <div class="card"><h3>Backup</h3>
         <div class="controls" style="margin-top:10px"><button class="btn pri" id="exportBtn">Export progress</button><label class="btn" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" hidden><button class="btn danger" id="resetBtn">Reset progress</button></div>
-        <p class="ev">Export every Sunday. Journal pages stay on this tablet.</p></div>
+        <p class="ev">Export every Sunday. In the app, Export opens the share menu: save the file to Files or Google Drive, or send it to yourself.</p></div>
       <div class="card"><h3>Learning log</h3><textarea id="log" placeholder="One line per session: what you built, what confused you, what AI did vs what you did."></textarea></div>
     </div>
   </div>
 </section>
 </main>
 
+<dialog id="share" aria-label="Send to Claude">
+  <h2 style="margin-top:0" id="shTitle">Send to Claude</h2>
+  <p class="ev" id="shHint">This is your progress plus a question for Claude. Send it to the Claude app, or copy it and paste it into a chat.</p>
+  <textarea id="shText" readonly></textarea>
+  <div class="controls" style="margin-top:12px;justify-content:space-between">
+    <button class="btn" id="shClose">Close</button>
+    <div class="controls"><button class="btn" id="shCopy">Copy</button><button class="big" id="shSend">Send to Claude app</button></div>
+  </div>
+</dialog>
 <div id="lv" role="dialog" aria-modal="true" aria-label="Lesson">
   <div class="lv-top"><button class="lv-x" id="lvX" aria-label="Close lesson">✕</button><div class="bar"><i id="lvBar"></i></div><span class="chip" id="lvXp"></span></div>
   <div class="lv-body"><div class="lv-inner" id="lvBody"></div></div>
@@ -385,364 +427,14 @@ pre.code{background:#090a0d;border:2px solid var(--line);border-radius:14px;padd
 <div class="toast" id="toast"></div>
 
 <script>
-const TOOLS={
- jup:["JupyterLite (Python in your browser)","https://jupyter.org/try-jupyter/lab/"],
- tutor:["Python Tutor (step through code)","https://pythontutor.com/visualize.html"],
- pen:["CodePen (HTML, CSS, JS)","https://codepen.io/pen/"],
- exer:["Exercism Python track","https://exercism.org/tracks/python"],
- frog:["Flexbox Froggy","https://flexboxfroggy.com/"],
- grid:["Grid Garden","https://cssgridgarden.com/"],
- cs:["GitHub Codespaces","https://github.com/codespaces"],
- lgb:["Learn Git Branching","https://learngitbranching.js.org/"],
- eruda:["Eruda (console for tablets)","https://github.com/liriliri/eruda"],
- gh:["GitHub","https://github.com/"]
-};
-const WEAK = [
-  {id:"W1", t:"Python fundamentals", ev:"In the engine: indentation errors, <code>[[column]]</code> instead of <code>[row][column]</code>, a missing <code>[k]</code>, and back substitution placed inside the elimination loop.", fix:"Write lists, loops and the solver by hand until they feel automatic."},
-  {id:"W2", t:"Switching between languages", ev:"The Python-to-JS translation had <code>#</code> comments, <code>lenght</code>, <code>Maths</code>, <code>Null</code> and Python-style loops.", fix:"Your own Python-to-JS cheat sheet, and porting code by hand."},
-  {id:"W3", t:"Explaining your own code", ev:"The recorded interview: the questions were about engine.js, and the answers didn't come out under pressure.", fix:"A say-it step in every lesson, and mock interviews in weeks 4, 8 and 12."},
-  {id:"W4", t:"Debugging on your own", ev:"Most bugs were found by the AI, not by reading the error, testing small pieces or stepping through code.", fix:"Break code on purpose, read tracebacks, use asserts and Python Tutor."},
-  {id:"W5", t:"Git and GitHub", ev:"Files uploaded as <code>engine(1).js</code>, a stale fork causing conflicts, \"Accept both\" duplicating a section, and quick delete commits that broke GitHub Pages.", fix:"Real git in a Codespace: branches, pull requests and conflicts made on purpose."},
-  {id:"W6", t:"HTML and CSS by hand", ev:"Most of the Doc Scanner and NASA site UI was AI-written, including the fixes for caching, lag and overflow on phones.", fix:"Rebuild sections by hand in CodePen, learn Flexbox and Grid, inspect with Eruda."},
-  {id:"W7", t:"Scope and finishing", ev:"Big UI changes kept coming on deadline day, leaving little time to rehearse the code explanation.", fix:"A spec first, and a feature freeze 48 hours before any deadline."},
-  {id:"W8", t:"Working with AI well", ev:"Asking for whole finished files, then pasting them in without reading every line.", fix:"Hints over answers, small diffs, and typing core code yourself."}
-];
-const PHASES = [
- {name:"Python, by hand", fig:"snake", weeks:[
-  {why:"Get the basics so automatic that indentation and indexing never trip you again.", tasks:[
-   ["Run your first Python program in the browser",30,["W1"]],
-   ["2D lists: rows, columns and the diagonal",45,["W1"]],
-   ["Nested loops and indentation",40,["W1","W4"]],
-   ["Write dot() and transpose() yourself",45,["W1"]],
-   ["Explain-back: a 1-minute voice note",15,["W3"]]]},
-  {why:"Learn to fix your own bugs. That's 80% of real programming.", tasks:[
-   ["Read 5 errors you cause on purpose",40,["W4"]],
-   ["Test your functions with assert",40,["W4"]],
-   ["Gaussian elimination from a blank page",90,["W1","W3"]],
-   ["Step through your solver in Python Tutor",30,["W4","W1"]],
-   ["Three Exercism exercises",60,["W1"]]]},
-  {why:"Your first step towards computational physics.", tasks:[
-   ["Add partial pivoting yourself",60,["W1","W8"]],
-   ["NumPy: check your solver",60,["W1"]],
-   ["Simulate a projectile with air resistance",90,["W1","W3"]],
-   ["Teach the simulation to someone at home",15,["W3"]]]}
- ]},
- {name:"JavaScript and the browser", fig:"braces", weeks:[
-  {why:"Same ideas, new spelling. This is where the translation mistakes happened.", tasks:[
-   ["Your Python-to-JS cheat sheet",30,["W2"]],
-   ["Matrices in JavaScript",45,["W2"]],
-   ["Port your solver to JavaScript",60,["W2","W1"]],
-   ["Step through JavaScript in Python Tutor",45,["W4"]],
-   ["Mock interview #1",30,["W3"]]]},
-  {why:"Make things move on screen with your finger and stylus.", tasks:[
-   ["A button that changes text",40,["W6"]],
-   ["Canvas: four draggable dots",90,["W2"]],
-   ["Show the 8 numbers live",90,["W3","W1"]],
-   ["Record a 2-minute explain video",15,["W3"]]]}
- ]},
- {name:"HTML and CSS", fig:"boxes", weeks:[
-  {why:"Stop depending on AI for layout.", tasks:[
-   ["Flexbox Froggy and Grid Garden",60,["W6"]],
-   ["Rebuild the Doc Scanner header by hand",60,["W6"]],
-   ["Make it work in portrait and landscape",45,["W6"]],
-   ["Inspect your page with Eruda",30,["W6","W4"]]]},
-  {why:"One page that's 100% yours, from blank file to live.", tasks:[
-   ["Portfolio, part 1: structure",60,["W6"]],
-   ["Portfolio, part 2: style and motion",60,["W6"]],
-   ["Why caching breaks your updates",15,["W6","W4"]]]}
- ]},
- {name:"Git and teamwork", fig:"branch", weeks:[
-  {why:"No more panicking over merge conflicts or files named (1).", tasks:[
-   ["Your first Codespace: add, commit, log",45,["W5"]],
-   ["Branches and pull requests",45,["W5"]],
-   ["Make a merge conflict and fix it",45,["W5"]],
-   ["Publish with GitHub Pages",30,["W5"]],
-   ["Mock interview #2",20,["W3","W5"]]]}
- ]},
- {name:"Building with AI", fig:"robot", weeks:[
-  {why:"Use AI at full speed without losing ownership.", tasks:[
-   ["Write a spec before any prompt",30,["W7","W8"]],
-   ["Write the orbit physics yourself",90,["W1","W3"]],
-   ["Let AI help with the UI, in small diffs",60,["W8"]],
-   ["Keep an honest AI log",15,["W8"]]]},
-  {why:"Ship it like a pro: freeze, polish, rehearse.", tasks:[
-   ["Feature freeze",60,["W7"]],
-   ["Write the README",45,["W7","W8"]],
-   ["Mock interview #3",30,["W3"]]]}
- ]},
- {name:"Capstone: Doc Scanner, yours", fig:"scanner", weeks:[
-  {why:"Rebuild the project that beat you, and own every line.", tasks:[
-   ["Engine: the 8×8 system",90,["W1","W3"]],
-   ["Warp: backward mapping and blending",90,["W1","W2"]],
-   ["Reject bow-ties with cross products",45,["W1","W4"]]]},
-  {why:"The final test: the interview you wish you'd had.", tasks:[
-   ["Build the scanner UI",90,["W6"]],
-   ["Push with a branch and deploy",30,["W5"]],
-   ["Final mock interview on camera",30,["W3"]]]}
- ]}
-];
-
-/* One entry per lesson, in path order. */
-const LESSONS=[
-/* 1 */{tool:"jup",learn:"Python runs your lines from top to bottom. print() shows something on screen. You don't need a laptop: JupyterLite runs real Python inside your tablet's browser.",
- code:'print("Hello, Syed")\nname = "DailyDally"\nprint("Day 1 of", name)',
- steps:["Open JupyterLite with the button above and tap Notebook → Python (Pyodide).","Type the code yourself (don't paste it) and run it with ▶ or Shift+Enter.","Change the text, run it again, and rename the notebook to day1."],
- quiz:{q:'What does print("2+3") show?',o:["5","2+3","An error"],a:1,why:"The quotes make it text, so Python prints exactly what's inside them."},
- say:"What's the difference between print(2+3) and print(\"2+3\")?"},
-/* 2 */{tool:"jup",learn:"A matrix in Python is a list of rows, read as m[row][col], and both counts start at 0. Mixing up row and column was one of the engine bugs, so this is the lesson that fixes it.",
- code:'m = [[1, 2, 3],\n     [4, 5, 6],\n     [7, 8, 9]]\nprint(m[1])                         # row 2\nprint([row[0] for row in m])        # column 1\nprint([m[i][i] for i in range(3)])  # diagonal',
- steps:["Type the code and run it.","Before running print(m[2][0]), predict the answer and write it in your Journal. Then check.","Print the other diagonal (3, 5, 7) without help."],
- quiz:{q:"m = [[1, 2], [3, 4]]. What is m[1][0]?",o:["2","3","4"],a:1,why:"m[1] is the second row, [3, 4], and [0] picks its first item, 3."},
- say:"Why does m[1][0] come from the second row?"},
-/* 3 */{tool:"jup",learn:"In Python, indentation is the structure. Every line indented under a for runs inside that loop. One wrong indent changes what the program does.",
- code:'for i in range(1, 11):\n    line = ""\n    for j in range(1, 11):\n        line += str(i * j).rjust(4)\n    print(line)',
- steps:["Run it: you should get a 10×10 times table.","Indent print(line) one more level, run it, and see what changes.","Remove the indent from line += ... and read the IndentationError."],
- quiz:{q:"If print(line) sits inside the inner loop, what happens?",o:["It prints 10 lines","It prints 100 growing lines","Error"],a:1,why:"It now runs on every inner step, 10 × 10 = 100 times, each time with a longer line."},
- say:"How does Python know which lines belong to a loop?"},
-/* 4 */{tool:"jup",learn:"A function packages steps under a name. dot() multiplies matching items and adds them up. Next you write transpose(): the new row c is the old column c.",
- code:'def dot(a, b):\n    total = 0\n    for k in range(len(a)):\n        total += a[k] * b[k]\n    return total\n\nprint(dot([1, 2, 3], [4, 5, 6]))',
- steps:["Type dot() and check that it prints 32.","Write transpose(m) yourself. Hint: loop over columns first, then build each new row.","Check that transpose([[1, 2], [3, 4]]) gives [[1, 3], [2, 4]]."],
- quiz:{q:"dot([1, 2, 3], [4, 5, 6]) = ?",o:["32","21","[4, 10, 18]"],a:0,why:"1×4 + 2×5 + 3×6 = 4 + 10 + 18 = 32."},
- say:"Walk through dot([1, 2], [3, 4]) out loud, one loop step at a time."},
-/* 5 */{tool:null,learn:"Explaining code is its own skill, and it's the one the interview tested. You train it like a muscle: short, often, without notes.",
- code:null,
- steps:["Open your voice recorder.","Explain transpose() in 60 seconds with no notes: what goes in, what comes out, and how the loops work.","Listen back, note where you hesitated, and record it once more."],
- quiz:{q:"What's the best sign you understand your code?",o:["It runs","You can explain each line without notes","AI says it's right"],a:1,why:"Running proves it works. Explaining proves you understand it."},
- say:"Give your 60-second transpose() explanation again, right now."},
-/* 6 */{tool:"jup",learn:"Read a traceback from the bottom. The last line tells you the error type and message, and the lines above it tell you where it happened.",
- code:'nums = [1, 2, 3]\nprint(nums[3])        # IndexError\nprint("age: " + 15)   # TypeError\nprint(totl)           # NameError\nprint(10 / 0)         # ZeroDivisionError',
- steps:["Run each line on its own.","Copy the last line of each traceback into your Journal.","Next to each one, write the fix in your own words."],
- quiz:{q:"nums has 3 items. nums[3] gives an IndexError because…",o:["the list is empty","you asked for a 4th item","the item is the wrong type"],a:1,why:"Indexes start at 0, so the 3 items are 0, 1 and 2. Index 3 doesn't exist."},
- say:"Which line of a traceback do you read first, and why?"},
-/* 7 */{tool:"jup",learn:"assert checks that something is true and crashes loudly if it isn't. It's a free test you can put under every function.",
- code:'assert dot([1, 2], [3, 4]) == 11\nassert transpose([[1, 2], [3, 4]]) == [[1, 3], [2, 4]]\nprint("all tests passed")',
- steps:["Write 3 asserts for dot() and 3 for transpose().","Break transpose on purpose and watch an assert fail.","Fix it, and keep the tests at the bottom of your notebook."],
- quiz:{q:"What does assert 2 + 2 == 5 do?",o:["Nothing","Raises an AssertionError","Prints False"],a:1,why:"The condition is false, so Python stops with an AssertionError."},
- say:"Why test a function before you build on top of it?"},
-/* 8 */{tool:"jup",learn:"Gaussian elimination has two phases. First, forward elimination makes zeros below the diagonal. Then back substitution solves from the last row up. Back substitution runs after the elimination loop has finished; putting it inside was the engine bug.",
- code:'# Plan only. Write the real code yourself.\n# 1) for each column k:\n#      for each row i below k:\n#        factor = A[i][k] / A[k][k]\n#        row i -= factor * row k   (and b[i] too)\n# 2) for i from the last row up:\n#      x[i] = (b[i] - sum of A[i][j]*x[j] for j > i) / A[i][i]',
- steps:["Start from a blank notebook, with no peeking at engine.js.","Solve 2x + y − z = 8, −3x − y + 2z = −11, −2x + y + 2z = −3. The answer is x = 2, y = 3, z = −1.","Add an assert for the answer. If you're stuck for more than 15 minutes, ask the AI for one hint only."],
- quiz:{q:"When does back substitution run?",o:["Inside the elimination loop","After elimination finishes","Before elimination"],a:1,why:"It needs every zero below the diagonal to be in place first."},
- say:"Explain forward elimination in 3 sentences."},
-/* 9 */{tool:"tutor",learn:"Python Tutor draws your variables and lists at every step. It's a debugger that works in any tablet browser, with no F12 needed.",
- code:null,
- steps:["Paste your solver into Python Tutor and tap Visualize.","Tap Next step by step and watch A change.","Stop at the first zero below the diagonal, and sketch that moment in your Journal."],
- quiz:{q:"What does stepping show you that print() doesn't?",o:["Faster code","Every variable at every step","It fixes the bug"],a:1,why:"You see the whole state change, not just the lines you remembered to print."},
- say:"What surprised you while stepping through?"},
-/* 10 */{tool:"exer",learn:"Exercism gives you small exercises with automatic tests that run in the browser, so it works on a tablet.",
- code:null,
- steps:["Sign in to Exercism with GitHub and join the Python track.","Solve Hello World and Guido's Gorgeous Lasagna, plus one more exercise.","After each one, read a community solution and note one new trick."],
- quiz:{q:"Why read community solutions after you finish?",o:["To copy them","To learn other ways of writing it","For points"],a:1,why:"Seeing other approaches after you've solved it yourself is how style grows."},
- say:"What's one trick you learned from someone else's solution?"},
-/* 11 */{tool:"jup",learn:"Dividing by a tiny pivot blows up rounding errors, or divides by zero. Partial pivoting fixes this: before clearing column k, swap in the row with the largest absolute value in that column.",
- code:'p = max(range(k, n), key=lambda i: abs(A[i][k]))\nA[k], A[p] = A[p], A[k]\nb[k], b[p] = b[p], b[k]',
- steps:["Add pivoting to your solver.","Test it on A = [[0, 1], [1, 1]], b = [1, 2]. It fails without pivoting.","Ask the AI to \"review only, don't rewrite\", then type any fixes yourself."],
- quiz:{q:"Why choose the largest value as the pivot?",o:["It's faster","It avoids dividing by tiny numbers","Python requires it"],a:1,why:"A big divisor keeps the errors small."},
- say:"What should your solver do if every pivot candidate is almost 0?"},
-/* 12 */{tool:"jup",learn:"NumPy gives Python fast arrays. np.linalg.solve does the same job as your solver, written in C. Comparing the two answers is how you test your solver.",
- code:'import numpy as np\nA = np.array([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], dtype=float)\nb = np.array([8, -11, -3], dtype=float)\nprint(np.linalg.solve(A, b))\nprint(A[:, 0])   # first column',
- steps:["Run it in JupyterLite, which has NumPy built in.","Check that np.allclose(your_answer, numpy_answer) is True.","Time both with %timeit and compare."],
- quiz:{q:"What does A[:, 0] give?",o:["The first row","The first column","An error"],a:1,why:"':' means every row, and 0 means column 0."},
- say:"Why write your own solver when NumPy already has one?"},
-/* 13 */{tool:"jup",learn:"Euler steps are the core of computational physics. Take a small time step dt, update the velocity from the forces, then update the position from the velocity, and repeat.",
- code:'import matplotlib.pyplot as plt\ndt, g, k = 0.01, 9.81, 0.1\nx, y, vx, vy = 0, 0, 20, 20\nxs, ys = [], []\nwhile y >= 0:\n    vx -= k * vx * dt\n    vy -= (g + k * vy) * dt\n    x += vx * dt\n    y += vy * dt\n    xs.append(x); ys.append(y)\nplt.plot(xs, ys); plt.show()',
- steps:["Run it and look at the curve.","Set k = 0 and compare the range with the formula v²·sin(2θ)/g.","Try dt = 0.1 and dt = 0.001, and plot both on one graph."],
- quiz:{q:"What happens with a much bigger dt?",o:["More accurate","Less accurate","No change"],a:1,why:"Big steps skip over how the curve really bends, so the errors pile up."},
- say:"Explain one Euler step out loud."},
-/* 14 */{tool:null,learn:"Teaching someone is the strongest test of whether you understand something. If you need jargon to explain it, part of the idea isn't clear yet.",
- code:null,
- steps:["Pick someone at home.","Explain the projectile simulation in 2 minutes, with no jargon.","Write down one question they asked that you couldn't answer."],
- quiz:{q:"You can't explain it without jargon. That probably means…",o:["they aren't smart enough","you don't fully understand it yet","jargon is required"],a:1,why:"Jargon often covers the part you haven't really understood yet."},
- say:"Repeat your no-jargon explanation now."},
-/* 15 */{tool:null,learn:"JavaScript uses the same ideas as Python, spelled differently. Your engine translation broke on exactly these spellings.",
- code:'// comment              # comment\nlet x = 5;              x = 5\nfor (let i = 0; i < n; i++) {}   for i in range(n):\narr.length              len(arr)\nMath.sqrt(2)            math.sqrt(2)\nnull                    None\n===                     ==',
- steps:["Write your own cheat sheet in the Journal with your stylus.","Add the 4 mistakes from your translation: #, lenght, Maths and Null.","Keep it open while you work through this unit."],
- quiz:{q:"How do you get a list's length in JS?",o:["len(arr)","arr.length","arr.lenght"],a:1,why:"length is a property, spelled l-e-n-g-t-h."},
- say:"Name three Python-to-JS differences without looking."},
-/* 16 */{tool:"pen",learn:"JS arrays work like Python lists. map() builds a new array by running a function on every item.",
- code:'const m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];\nconsole.log(m[1]);\nconsole.log(m.map(row => row[0]));\nconsole.log(m.map((row, i) => row[i]));',
- steps:["Open CodePen and show the JS panel and the Console.","Redo row, column and diagonal in JS.","Write transpose in JS and compare it with your Python version."],
- quiz:{q:"What does m.map(row => row[0]) return?",o:["The first row","The first column","The length"],a:1,why:"It takes item 0 from every row, which is the first column."},
- say:"How is map() like a Python list comprehension?"},
-/* 17 */{tool:"pen",learn:"Port line by line and keep the same test, so you know the two versions agree: x = 2, y = 3, z = −1.",
- code:'console.assert(Math.abs(x[0] - 2) < 1e-9, "x should be 2");',
- steps:["Port your Python solver to JS by hand, without AI.","Use your cheat sheet every time you're unsure.","Add console.assert checks for x, y and z."],
- quiz:{q:'What does console.assert(false, "msg") do?',o:["Throws and stops","Logs an error message","Nothing"],a:1,why:"It logs the message but doesn't stop the program."},
- say:"Which line was hardest to port, and why?"},
-/* 18 */{tool:"tutor",learn:"Python Tutor also runs JavaScript. Stepping through code you've just ported is the quickest way to find translation bugs.",
- code:null,
- steps:["Choose JavaScript in Python Tutor and paste your solver.","Step until the first row swap or elimination.","Compare it with what the Python version did at the same step."],
- quiz:{q:"Your JS answer differs from Python. What's the best first move?",o:["Rewrite everything","Step through both and find the first step where they differ","Ask AI for new code"],a:1,why:"The first step where they differ points straight at the bug."},
- say:"Explain the first difference you found."},
-/* 19 */{tool:null,learn:"Interview answers work best in a pattern: say what the code does, how it does it, and why you built it that way.",
- code:null,
- steps:["Open the AI planner and tap Mock interview, or ask a friend.","Answer 5 questions about your JS solver out loud.","Record yourself and rewatch one answer."],
- quiz:{q:"What's a strong structure for an answer?",o:["What, how, why","Read the code out","Say AI wrote it"],a:0,why:"What, how, why shows you understand the purpose, not just the syntax."},
- say:"Answer this: what does solve_numbers do, and why?"},
-/* 20 */{tool:"pen",learn:"Pages react through events. addEventListener connects an event, like a click, to a function that runs when it happens.",
- code:'<button id="b">Tap me</button>\n<p id="out">Waiting…</p>\n<script>\ndocument.getElementById("b").addEventListener("click", () => {\n  document.getElementById("out").textContent = "Tapped!";\n});\n<\/script>',
- steps:["Build it in CodePen (the HTML goes in the HTML panel).","Make it count taps: Tapped 1, Tapped 2 and so on.","Change the colour on every tap."],
- quiz:{q:"What is addEventListener's second argument?",o:["The event name","The function to run","The element"],a:1,why:"The first argument is the event name, and the second is the function that runs."},
- say:"What happens, step by step, when you tap the button?"},
-/* 21 */{tool:"pen",learn:"Pointer events cover a mouse, a finger and your stylus all at once. That's why the scanner's dots work everywhere.",
- code:'canvas.addEventListener("pointerdown", e => {\n  // find the nearest dot to e.offsetX, e.offsetY\n});\ncanvas.addEventListener("pointermove", e => {\n  // if dragging, move that dot and redraw\n});',
- steps:["Draw a four-sided shape on a canvas with 4 circles at its corners.","Drag the nearest dot with your stylus on pointerdown and pointermove.","Redraw the shape every time a dot moves."],
- quiz:{q:"Which event works for a mouse, a finger and a stylus?",o:["click","pointermove","mousemove"],a:1,why:"Pointer events cover every kind of input."},
- say:"How does your code know which dot you grabbed?"},
-/* 22 */{tool:"pen",learn:"Connect your JS solver to the dots, so every drag rebuilds the 8 equations and shows the new numbers.",
- code:null,
- steps:["On pointermove, read the 4 dot positions.","Solve for h0 to h7 and show them in a <pre>, rounded to 3 decimals.","Make the dots form a bow-tie and see what happens to the numbers."],
- quiz:{q:"Why recompute on every pointermove?",o:["To look busy","The numbers depend on the dot positions","It's required"],a:1,why:"Each drag changes the corners, so the map changes too."},
- say:"Why do the numbers go wild with a bow-tie?"},
-/* 23 */{tool:null,learn:"A short explain video is practice for demos and interviews.",
- code:null,
- steps:["Screen-record your live numbers page.","Explain it for 2 minutes: the dots, the equations, the solver, the numbers.","Watch it back once and note one thing to improve."],
- quiz:{q:"What should a demo video open with?",o:["The code","What it does, shown live","Your setup"],a:1,why:"Show the result first, then explain how it works."},
- say:"Give your opening line for the video."},
-/* 24 */{tool:"frog",learn:"Flexbox lines things up in one direction, and Grid places things in rows and columns. Between them they handle almost every layout.",
- code:null,
- steps:["Play Flexbox Froggy to level 24.","Play Grid Garden to level 28.","In your Journal, write the 5 properties you used most."],
- quiz:{q:"In Flexbox, justify-content controls…",o:["the main axis","the cross axis","the font"],a:0,why:"justify-content controls the main axis and align-items controls the cross axis."},
- say:"Flexbox or Grid for a nav bar? Why?"},
-/* 25 */{tool:"pen",learn:"Semantic HTML names what things are: header, nav, main. That helps screen readers and helps you read your own code later.",
- code:'<header class="top">\n  <div class="logo">DS</div>\n  <nav>\n    <a href="#scan">Scanner</a>\n    <a href="#story">Story</a>\n  </nav>\n</header>',
- steps:["Rebuild the Doc Scanner header in CodePen by hand.","Lay it out with Flexbox: logo on the left, links on the right.","Style it with a dark background and a yellow highlight on the active link."],
- quiz:{q:"Which tag is semantic?",o:["<div>","<nav>","<span>"],a:1,why:"<nav> says what the element is. A <div> says nothing."},
- say:"Why use <nav> instead of <div>?"},
-/* 26 */{tool:"pen",learn:"Media queries change styles depending on the screen. Your tablet turns, so test both portrait and landscape.",
- code:'@media (orientation: portrait) {\n  nav { flex-direction: column; }\n}',
- steps:["Open your header's full-page view on the tablet.","Rotate the tablet and see what breaks.","Fix it with one media query."],
- quiz:{q:"What does @media (max-width: 600px) do?",o:["Applies styles on screens 600px wide or less","Sets the width to 600px","Hides the page"],a:0,why:"It's a condition: the styles inside apply only when it's true."},
- say:"What did your media query change, and why?"},
-/* 27 */{tool:"eruda",learn:"A tablet has no F12 key. Eruda adds a console and an elements inspector inside your own page.",
- code:'<script src="https://cdn.jsdelivr.net/npm/eruda"><\/script>\n<script>eruda.init();<\/script>',
- steps:["Add Eruda to your header page.","Tap the gear button and open Elements, then inspect the nav.","Change a colour live in Eruda, then copy the fix into your CSS."],
- quiz:{q:"Why do you need Eruda on a tablet?",o:["Speed","There's no built-in DevTools","Required by CodePen"],a:1,why:"Mobile browsers hide DevTools, and Eruda brings them back."},
- say:"Describe how you found one bug with Eruda."},
-/* 28 */{tool:"pen",learn:"A portfolio is a page about you and your projects. Get the structure right first and style it later.",
- code:null,
- steps:["Plan it in your Journal: About, Projects (Doc Scanner, NASA site), Contact.","Write the HTML only, with semantic tags.","No AI code. Check the content reads well with no CSS at all."],
- quiz:{q:"Why build the structure before styling?",o:["Styling is optional","Content decides the layout","It's faster to type"],a:1,why:"You design around real content, not around guesses."},
- say:"Walk through your page structure."},
-/* 29 */{tool:"pen",learn:"Smooth animations change only transform and opacity, because the browser can draw those cheaply. That's what fixed the lag in Doc Scanner.",
- code:'.card { transition: transform .2s, opacity .2s; }\n.card:hover { transform: translateY(-4px); }',
- steps:["Style the portfolio with Flexbox or Grid.","Add one fade-in and one hover lift, using transform and opacity only.","Check it in both orientations on your tablet."],
- quiz:{q:"Which property is cheapest to animate?",o:["width","transform","box-shadow"],a:1,why:"transform doesn't change the layout, so the browser doesn't have to recalculate it."},
- say:"Why did backdrop-filter make Doc Scanner lag?"},
-/* 30 */{tool:null,learn:"Browsers keep old CSS and JS to load pages faster. Adding ?v=2 to a file name makes it look like a new file, so the browser fetches the update.",
- code:'<link rel="stylesheet" href="style.css?v=2">',
- steps:["Read the code above.","In your Journal, explain why your changes once didn't show up.","Write when you'd change v=2 to v=3."],
- quiz:{q:"What does ?v=2 do?",o:["Makes the file version 2","Makes the browser treat it as a new file","Nothing"],a:1,why:"A different address means the browser can't use its old cached copy."},
- say:"Explain caching to a teammate in two sentences."},
-/* 31 */{tool:"cs",learn:"A Codespace is a full computer in your browser: VS Code, a terminal and git. GitHub gives you free hours every month, so you don't need a laptop.",
- code:'git status\ngit add .\ngit commit -m "First commit"\ngit log --oneline\ngit diff',
- steps:["Create a repo called portfolio and upload your portfolio HTML.","Tap Code → Codespaces → Create codespace.","Edit a line and run each command above. Then stop the Codespace to save your free hours."],
- quiz:{q:"What does git add do?",o:["Uploads to GitHub","Stages changes for the next commit","Deletes files"],a:1,why:"add stages changes, commit saves them, and push uploads them."},
- say:"Explain add, commit and push."},
-/* 32 */{tool:"cs",learn:"A branch is a safe copy of your project to work on. A pull request asks to merge that branch back into main.",
- code:'git switch -c feature/header\n# edit something\ngit commit -am "New header"\ngit push -u origin feature/header',
- steps:["Make the branch and a change, then push it.","Open a pull request on GitHub.","Merge it yourself, then delete the branch."],
- quiz:{q:"Why work on a branch?",o:["It's faster","main stays safe while you experiment","GitHub requires it"],a:1,why:"If the experiment fails, main is untouched."},
- say:"Explain the branch → pull request → merge flow."},
-/* 33 */{tool:"cs",learn:"A conflict happens when two branches change the same lines. Current is your branch and incoming is theirs. Only choose both when both sides are really needed. That's the lesson of the duplicated \"Under the hood\".",
- code:'<<<<<<< current\nmy line\n=======\ntheir line\n>>>>>>> incoming',
- steps:["Make two branches that edit the same line differently.","Merge one, then the other, so you get a conflict.","Resolve it by hand and make sure no <<<<<<< marker is left."],
- quiz:{q:"The incoming side is empty and current has your new lines. What do you pick?",o:["Incoming","Current","Both, without thinking"],a:1,why:"Picking incoming would delete your work. Current keeps it."},
- say:"Explain what went wrong with Accept both on the hackathon."},
-/* 34 */{tool:"gh",learn:"GitHub Pages turns a repo into a live website for free.",
- code:null,
- steps:["In the repo's Settings → Pages, choose Deploy from branch → main.","Wait for the Actions build to turn green.","Open your live link on the tablet and share it."],
- quiz:{q:"Your site shows an old version. What do you check first?",o:["Delete the repo","The Actions build status and a hard refresh","Rename the files"],a:1,why:"Either the build is still running or failed, or your browser is showing a cached copy."},
- say:"Explain how your page gets from the repo to the web."},
-/* 35 */{tool:null,learn:"Mock interview #2, on git and your portfolio.",
- code:null,
- steps:["Use the planner's Mock interview button.","Answer 5 questions out loud.","Note your weakest answer and practise it twice."],
- quiz:{q:"In an interview you get a question you don't know. What's best?",o:["Guess confidently","Say what you do know and how you'd find out the rest","Stay silent"],a:1,why:"Honest reasoning scores better than a confident bluff."},
- say:"Explain a merge conflict you resolved."},
-/* 36 */{tool:null,learn:"A spec is 5 lines you write before you ask the AI for anything. It keeps you in charge of what gets built.",
- code:'Goal: orbit simulator in the browser\nInputs: planet mass, start position, velocity\nOutputs: animated orbit + energy readout\nEdge case: crash into the planet\nTest: energy stays roughly constant',
- steps:["Write the orbit sim spec in your Journal.","Cut anything that isn't needed for the first version.","Only after that, plan your first AI question."],
- quiz:{q:"Why write the spec before prompting?",o:["AI needs it","It sets the scope, so you stay in charge","For marks"],a:1,why:"Without a spec, the AI decides what you're building."},
- say:"Read your spec out loud in 30 seconds."},
-/* 37 */{tool:"pen",learn:"Gravity pulls towards the planet with a = −GM·r/|r|³. Each step, update v from a and then r from v, the same Euler idea as the projectile.",
- code:'const r = Math.hypot(x, y);\nconst ax = -GM * x / r**3, ay = -GM * y / r**3;\nvx += ax * dt; vy += ay * dt;\nx += vx * dt;  y += vy * dt;',
- steps:["Write the physics step yourself, with no AI.","Draw the planet and the moving dot on a canvas.","Test it: print the energy every 100 steps and check it barely changes."],
- quiz:{q:"Why should total energy stay roughly constant?",o:["It looks nicer","Nothing in space removes energy, so a changing total means a bug","Canvas needs it"],a:1,why:"If the energy drifts a lot, dt is too big or the maths is wrong."},
- say:"Explain your physics step line by line."},
-/* 38 */{tool:null,learn:"Now the AI can help, but only with the UI, one small change at a time. You read, run and test every change before the next one.",
- code:'Good prompt:\n"Here is my canvas code. Suggest ONLY how to add a\nslider for planet mass. Do not change the physics."',
- steps:["Ask for one UI feature, such as a mass slider.","Read every changed line before you use it.","Run it and test it. If you can't explain the change, don't keep it."],
- quiz:{q:"Which prompt keeps you in control?",o:["\"Build the whole app\"","\"Add only a mass slider, don't touch the physics\"","\"Fix everything\""],a:1,why:"Small, scoped requests mean small changes you can check."},
- say:"Explain the code the AI added."},
-/* 39 */{tool:null,learn:"An AI log makes declaring AI use and answering interview questions easy.",
- code:'Date | What I asked | What AI gave | What I changed',
- steps:["Start the log in your Learning log (More → Settings).","Add every AI interaction from this project.","Mark which lines of code are fully yours."],
- quiz:{q:"Why keep an AI log?",o:["To hide AI use","To declare it honestly and remember your choices","For the AI"],a:1,why:"Being honest is easy when you have the record."},
- say:"Summarise what the AI did and what you did."},
-/* 40 */{tool:null,learn:"A feature freeze 48 hours before a deadline means no new features, only bug fixes and practising your explanation.",
- code:null,
- steps:["List the features that are done and stop adding new ones.","Fix your top 3 bugs.","Spend the time you'd have spent on features rehearsing your explanation."],
- quiz:{q:"It's 24 hours before the deadline and you have a cool new idea. What do you do?",o:["Build it","Write it down for version 2","Rewrite the UI"],a:1,why:"New code this late risks breaking what already works."},
- say:"What did you cut, and why?"},
-/* 41 */{tool:"gh",learn:"A README explains what the project is, how it works, how to run it, and who did what, including the AI.",
- code:'# Orbit Sim\nWhat it does …\nHow it works …\nRun it …\nAI use: …',
- steps:["Write the README in the repo, using GitHub's editor.","Include a screenshot and the live link.","Add an honest AI declaration based on your log."],
- quiz:{q:"What should every README have?",o:["Jokes","What it is and how to run it","Only the code"],a:1,why:"A stranger should understand the project in 30 seconds."},
- say:"Read your README's first paragraph out loud."},
-/* 42 */{tool:null,learn:"Mock interview #3, on the orbit sim.",
- code:null,
- steps:["Use the planner's Mock interview button.","Answer 10 questions.","Score yourself out of 10 on clarity."],
- quiz:{q:"The judge asks why you chose Euler steps. What's the best answer?",o:["AI chose it","It's simple and accurate enough with a small dt, and I tested the energy","No reason"],a:1,why:"Give the reason and the evidence."},
- say:"Why did you choose Euler steps?"},
-/* 43 */{tool:"jup",learn:"Each corner (u, v) → (x, y) gives 2 equations, so 4 corners give the 8 equations for h0 to h7.",
- code:'# for each corner:\n# [u, v, 1, 0, 0, 0, -u*x, -v*x] · h = x\n# [0, 0, 0, u, v, 1, -u*y, -v*y] · h = y',
- steps:["Build the 8×8 matrix from 4 corner pairs in Python.","Solve it with your own solver.","Check the result against np.linalg.solve."],
- quiz:{q:"How many equations does each corner give?",o:["1","2","4"],a:1,why:"One for x and one for y."},
- say:"Explain where the −u·x term comes from."},
-/* 44 */{tool:"pen",learn:"Backward mapping goes through each scan pixel, works out where it lands in the photo, and blends the 4 nearest photo pixels. Every pixel gets a colour, so there are no holes.",
- code:null,
- steps:["Write the warp loop in JS on a canvas.","Sample at pixel centres (i + 0.5).","Add bilinear blending and compare it with nearest-pixel copying."],
- quiz:{q:"Why map backward rather than forward?",o:["It's faster to type","Every output pixel gets a colour, so there are no holes","Forward is illegal"],a:1,why:"With forward mapping, some output pixels never get hit."},
- say:"Explain bilinear blending in two sentences."},
-/* 45 */{tool:"pen",learn:"Take the cross product of each pair of neighbouring edges. If all four have the same sign, the shape is a proper page. If the signs are mixed, it's a bow-tie or folded in.",
- code:'cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);',
- steps:["Compute the 4 cross products around the shape.","Turn the outline red if the signs are mixed.","Test it with a bow-tie and with a shape folded inwards."],
- quiz:{q:"What do mixed signs mean?",o:["A perfect square","The shape folds or crosses itself","A big page"],a:1,why:"A proper four-sided page turns the same way at every corner."},
- say:"Explain why a bow-tie breaks the maths."},
-/* 46 */{tool:"pen",learn:"Put it all together: draggable dots, the live warp and a download button, all yours.",
- code:null,
- steps:["Combine the dots, the solver, the warp and the validation.","Add a download button using canvas.toBlob.","Test it with your stylus in both orientations."],
- quiz:{q:"Where should the heavy warp run while you drag?",o:["At full size, every move","On a smaller preview, then full size when you stop","Never"],a:1,why:"The preview keeps it smooth, and the final render keeps the quality."},
- say:"Walk through what happens from a tap to a new scan."},
-/* 47 */{tool:"cs",learn:"Ship it the professional way: on a branch, through a pull request, then out on Pages.",
- code:'git switch -c release\ngit commit -am "Doc Scanner, my build"\ngit push -u origin release',
- steps:["Push your scanner on a branch.","Open a pull request and merge it.","Deploy with Pages and test the live link."],
- quiz:{q:"Why merge through a pull request even when you work alone?",o:["It's required","It shows you a reviewable diff before it goes live","For stars"],a:1,why:"You catch mistakes before they reach main."},
- say:"Explain your release steps."},
-/* 48 */{tool:null,learn:"The final test: the interview you wish you'd had. Record it, then compare it with the real one.",
- code:null,
- steps:["Ask the planner for 10 engine.js-style questions.","Answer them on camera with no notes.","Watch it next to your old interview and write down 3 ways you've improved."],
- quiz:{q:"What's changed since the hackathon?",o:["Nothing","I can explain every line I wrote","I memorised answers"],a:1,why:"That was the goal of all 48 lessons."},
- say:"Explain the whole Doc Scanner engine in 2 minutes."}
-];
-const REPOS=[
- ["Asabeneh/30-Days-Of-Python","Extra daily Python exercises when Unit 1 feels too easy","1–3"],
- ["exercism/python","The Exercism Python track (the exercises live on exercism.org)","2–3"],
- ["rougier/numpy-100","100 NumPy exercises. Do the first 20.","3"],
- ["jakevdp/PythonDataScienceHandbook","Free book: the NumPy and matplotlib chapters","3, 9–10"],
- ["TheAlgorithms/Python","How other people write linear algebra and physics code","3, 11"],
- ["Asabeneh/30-Days-Of-JavaScript","JS basics in daily chunks","4–5"],
- ["wesbos/JavaScript30","30 small vanilla JS projects. Try the drawing ones.","5"],
- ["getify/You-Dont-Know-JS","Free books on how JS really works. Read \"Get Started\".","4"],
- ["Asabeneh/30-Days-Of-HTML","HTML refresher","6"],
- ["thomaspark/flexboxfroggy","Flexbox Froggy (open source)","6"],
- ["thomaspark/gridgarden","Grid Garden (open source)","6"],
- ["liriliri/eruda","Console and inspector for your tablet","6–7"],
- ["mdn/content","Source of MDN, the HTML/CSS/JS reference","4–7"],
- ["pcottle/learnGitBranching","Visual git branching game","8"],
- ["firstcontributions/first-contributions","Your first pull request to someone else's repo","8"],
- ["practical-tutorials/project-based-learning","Project ideas for after the path","12+"]
-];
+/* Generated by assemble.js. */
+const TOOLS={"jup":["JupyterLite (Python in your browser)","https://jupyter.org/try-jupyter/lab/"],"tutor":["Python Tutor (step through code)","https://pythontutor.com/visualize.html"],"pen":["CodePen (HTML, CSS, JS)","https://codepen.io/pen/"],"exer":["Exercism Python track","https://exercism.org/tracks/python"],"frog":["Flexbox Froggy","https://flexboxfroggy.com/"],"grid":["Grid Garden","https://cssgridgarden.com/"],"cs":["GitHub Codespaces","https://github.com/codespaces"],"lgb":["Learn Git Branching","https://learngitbranching.js.org/"],"eruda":["Eruda (console for tablets)","https://github.com/liriliri/eruda"],"gh":["GitHub","https://github.com/"],"repo":["30 Days of Python on GitHub","https://github.com/Asabeneh/30-Days-Of-Python"]};
+const WEAK=[{"id":"W1","t":"Python fundamentals","ev":"In the engine: indentation errors, <code>[[column]]</code> instead of <code>[row][column]</code>, a missing <code>[k]</code>, and back substitution placed inside the elimination loop.","fix":"Work through 30 Days of Python by hand, then rebuild the solver."},{"id":"W2","t":"Switching between languages","ev":"The Python-to-JS translation had <code>#</code> comments, <code>lenght</code>, <code>Maths</code>, <code>Null</code> and Python-style loops.","fix":"Your own Python-to-JS cheat sheet, and porting code by hand."},{"id":"W3","t":"Explaining your own code","ev":"The recorded interview: the questions were about engine.js, and the answers didn't come out under pressure.","fix":"A say-it step in every lesson, and mock interviews in weeks 4, 8 and 12."},{"id":"W4","t":"Debugging on your own","ev":"Most bugs were found by the AI, not by reading the error, testing small pieces or stepping through code.","fix":"Break code on purpose, read tracebacks, use asserts and Python Tutor."},{"id":"W5","t":"Git and GitHub","ev":"Files uploaded as <code>engine(1).js</code>, a stale fork causing conflicts, \"Accept both\" duplicating a section, and quick delete commits that broke GitHub Pages.","fix":"Real git in a Codespace: branches, pull requests and conflicts made on purpose."},{"id":"W6","t":"HTML and CSS by hand","ev":"Most of the Doc Scanner and NASA site UI was AI-written, including the fixes for caching, lag and overflow on phones.","fix":"Rebuild sections by hand in CodePen, learn Flexbox and Grid, inspect with Eruda."},{"id":"W7","t":"Scope and finishing","ev":"Big UI changes kept coming on deadline day, leaving little time to rehearse the code explanation.","fix":"A spec first, and a feature freeze 48 hours before any deadline."},{"id":"W8","t":"Working with AI well","ev":"Asking for whole finished files, then pasting them in without reading every line.","fix":"Hints over answers, small diffs, and typing core code yourself."}];
+const PY_REPO="https://github.com/Asabeneh/30-Days-Of-Python/blob/master/";
+const PY_DAYS={"1":"readme.md","2":"02_Day_Variables_builtin_functions/02_variables_builtin_functions.md","3":"03_Day_Operators/03_operators.md","4":"04_Day_Strings/04_strings.md","5":"05_Day_Lists/05_lists.md","6":"06_Day_Tuples/06_tuples.md","7":"07_Day_Sets/07_sets.md","8":"08_Day_Dictionaries/08_dictionaries.md","9":"09_Day_Conditionals/09_conditionals.md","10":"10_Day_Loops/10_loops.md","11":"11_Day_Functions/11_functions.md","12":"12_Day_Modules/12_modules.md","13":"13_Day_List_comprehension/13_list_comprehension.md","14":"14_Day_Higher_order_functions/14_higher_order_functions.md","15":"15_Day_Python_type_errors/15_python_type_errors.md","16":"16_Day_Python_date_time/16_python_datetime.md","17":"17_Day_Exception_handling/17_exception_handling.md","18":"18_Day_Regular_expressions/18_regular_expressions.md","19":"19_Day_File_handling/19_file_handling.md","20":"20_Day_Python_package_manager/20_python_package_manager.md","21":"21_Day_Classes_and_objects/21_classes_and_objects.md","22":"22_Day_Web_scraping/22_web_scraping.md","23":"23_Day_Virtual_environment/23_virtual_environment.md","24":"24_Day_Statistics/24_statistics.md","25":"25_Day_Pandas/25_pandas.md","26":"26_Day_Python_web/26_python_web.md","27":"27_Day_Python_with_mongodb/27_python_with_mongodb.md","28":"28_Day_API/28_API.md","29":"29_Day_Building_API/29_building_API.md","30":"30_Day_Conclusions/30_conclusions.md"};
+const UNITS=[{"name":"Python essentials","fig":"snake","src":"30 Days of Python, days 1–15","lessons":[{"t":"Day 1: Hello, Python","m":25,"w":["W1"],"day":1,"part":"Read from the start up to “Exercises - Day 1”.","learn":"Python is the language you'll use for maths, physics and automation. On a tablet you don't install anything: JupyterLite runs real Python in your browser. Today: print things, do sums, and meet Python's data types.","code":"print(\"Hello, World!\")\nprint(3 + 4, 3 - 4, 3 * 4, 3 / 4)\nprint(3 % 4, 3 // 4, 3 ** 4)\nprint(type(10), type(3.14), type(\"Syed\"), type(True))","steps":["Read Day 1 on GitHub (button above), up to the exercises.","Open JupyterLite → Notebook → Python (Pyodide) and type the code yourself.","Do Exercise Level 1, tasks 1–4. For task 1, run: import sys; print(sys.version)"],"bonus":"Level 3, task 1: an example of every data type.","quiz":{"q":"What is type(3.0)?","o":["int","float","str"],"a":1,"why":"Any number with a decimal point is a float, even 3.0."},"say":"Name five Python data types and give an example of each.","tool":"jup","id":"u1l1"},{"t":"Day 2: Variables and built-in functions","m":30,"w":["W1"],"day":2,"part":"Read the whole day; it's short.","learn":"A variable is a name that points to a value. Python names use snake_case: lowercase words joined by underscores. Built-in functions like print(), len(), type(), int() and str() are always there for you.","code":"first_name = \"Syed\"\ncity = \"Lahore\"\nyear = 2026\nis_learning = True\nprint(first_name, city, year, is_learning)\nprint(len(first_name), type(year))\nprint(int(\"10\") + 5, float(\"2.5\"), str(42) + \"!\")","steps":["Read Day 2 on GitHub.","In a new notebook, do Level 1 tasks 2–12. A notebook cell replaces the folder and file they mention.","Level 2: print the type of every variable you made, and the length of your first name."],"bonus":"Level 2, the rest of the tasks.","quiz":{"q":"Which is a valid Python variable name?","o":["2nd_name","first-name","first_name"],"a":2,"why":"Names can't start with a digit or contain a minus sign. first_name follows snake_case."},"say":"What's the difference between \"10\" and 10, and how do you convert between them?","tool":"jup","id":"u1l2"},{"t":"Day 3: Operators","m":30,"w":["W1"],"day":3,"part":"Read the whole day, then do exercises 1–7.","learn":"Operators do the work: + − * / for maths, // for whole-number division, % for the remainder, ** for powers. Comparisons (==, !=, <, >) give True or False, and and / or / not combine them.","code":"print(17 // 5, 17 % 5, 2 ** 10)\nprint(3 > 2, 3 == 3.0, \"a\" != \"b\")\nprint(3 > 2 and 4 < 3, not True)","steps":["Read Day 3 on GitHub.","Before running print(17 // 5, 17 % 5), predict the answer in your Journal.","Do exercises 1–7 (age, height, triangle, rectangle, circle). If input() doesn't work in JupyterLite, give the variable a fixed value instead, e.g. base = 10."],"bonus":"","quiz":{"q":"What do 17 // 5 and 17 % 5 give?","o":["3 and 2","3.4 and 0","2 and 3"],"a":0,"why":"17 ÷ 5 = 3 whole times (//), with 2 left over (%)."},"say":"Explain // and % using 17 sweets shared between 5 friends.","tool":"jup","id":"u1l3"},{"t":"Day 3, part 2: maths with code","m":30,"w":["W1"],"day":3,"part":"Use the same day; this lesson is exercises 8–13.","learn":"Python is a calculator that remembers. Slope, distance and quadratics are exactly the kind of maths computational physics runs on, so take your time here.","code":"x1, y1, x2, y2 = 2, 2, 6, 10\nslope = (y2 - y1) / (x2 - x1)\ndistance = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5\nprint(slope, distance)","steps":["Do exercises 8–10: slope, intercepts and the Euclidean distance.","Exercise 11: try x = -5, -4, … 0 in y = x² + 6x + 9 and find where y = 0.","Exercises 12–13: string lengths and and/in checks."],"bonus":"Exercises 14 onwards.","quiz":{"q":"What does ** 0.5 do?","o":["Doubles the number","Takes the square root","Halves the number"],"a":1,"why":"A power of ½ is the square root, the same as √."},"say":"How did you find the x where y = 0?","tool":"jup","id":"u1l4"},{"t":"Day 4: Strings, part 1","m":30,"w":["W1"],"day":4,"part":"Read from “Strings” up to “String Methods”, then stop.","learn":"A string is text. You can join strings with +, put values inside with f-strings, and pull out pieces by index: [0] is the first character, [-1] the last, and [a:b] is a slice from a up to, but not including, b.","code":"company = \"Coding For All\"\nprint(company[0], company[-1], company[0:6])\nname = \"Syed\"\nprint(f\"Hello {name}, this is day 4\")\nprint(\"Line 1\\nLine 2\\tTabbed\")","steps":["Read Day 4 up to “String Methods”.","Do exercises 1–5 and 9.","Write an f-string that prints your name and city in one sentence."],"bonus":"","quiz":{"q":"What is \"Python\"[1:4]?","o":["\"yth\"","\"Pyt\"","\"ytho\""],"a":0,"why":"Index 1 is y, and the slice stops before index 4, so you get y, t, h."},"say":"Explain why \"Python\"[1:4] stops before index 4.","tool":"jup","id":"u1l5"},{"t":"Day 4: Strings, part 2: methods","m":30,"w":["W1"],"day":4,"part":"Read the “String Methods” section.","learn":"Strings come with methods: tools you call with a dot. upper(), lower(), title(), replace(), split(), find(), strip(), startswith() and join() cover most text work.","code":"s = \"  Coding For All  \"\nprint(s.strip().upper())\nprint(s.replace(\"Coding\", \"Python\"))\nprint(\"a,b,c\".split(\",\"))\nprint(\"-\".join([\"30\", \"Days\"]))\nprint(\"Coding\".find(\"z\"))   # -1 means not found","steps":["Read the String Methods section.","Do exercises 6–8 and at least eight from 10–20.","Try find() and index() on a word that isn't there and compare what happens."],"bonus":"The remaining exercises of Day 4.","quiz":{"q":"What does \"a,b,c\".split(\",\") give?","o":["['a', 'b', 'c']","\"abc\"","['a,b,c']"],"a":0,"why":"split cuts the string at every comma and gives you a list of the pieces."},"say":"What's the difference between find() and index() when the word isn't there?","tool":"jup","id":"u1l6"},{"t":"Day 5: Lists, part 1","m":30,"w":["W1"],"day":5,"part":"Read from “Lists” up to “Removing Items from a List”.","learn":"A list holds many values in order. Indexes start at 0, negative indexes count from the end, and you can slice, unpack, change, append and insert.","code":"fruits = [\"banana\", \"orange\", \"mango\", \"lemon\"]\nprint(fruits[0], fruits[-1], fruits[1:3])\nfirst, second, *rest = fruits\nfruits.append(\"apple\")\nfruits.insert(2, \"lime\")\nprint(fruits, len(fruits))","steps":["Read Day 5 up to “Removing Items from a List”.","Do Level 1 tasks 1–12.","Before printing fruits[-2], predict it in your Journal."],"bonus":"","quiz":{"q":"After fruits.insert(0, \"kiwi\"), what is fruits[0]?","o":["banana","kiwi","An error"],"a":1,"why":"insert(0, …) puts the new item at the very front."},"say":"What's the difference between append() and insert()?","tool":"jup","id":"u1l7"},{"t":"Day 5: Lists, part 2","m":35,"w":["W1"],"day":5,"part":"Read from “Removing Items from a List” to the end.","learn":"Lists can shrink (remove, pop, del, clear), be copied, joined, counted, reversed and sorted. A list of lists is a matrix, read as m[row][column]: the exact thing your engine used.","code":"nums = [5, 3, 8, 1]\nnums.remove(3)\nlast = nums.pop()\nnums.sort()\nprint(nums, last)\na = [1, 2]\nb = a          # same list, two names\nc = a.copy()   # a real copy\nm = [[1, 2], [3, 4]]\nprint(m[1][0])  # row 1, column 0 -> 3","steps":["Read the rest of Day 5.","Do Level 1 tasks 13 to the end.","Level 2, task 1: the ages list (min, max, median, average)."],"bonus":"Level 2, task 2.","quiz":{"q":"a = [1, 2]; b = a; b.append(9). What is a now?","o":["[1, 2]","[1, 2, 9]","An error"],"a":1,"why":"b = a doesn't copy. Both names point to the same list. Use a.copy() for a real copy."},"say":"Why doesn't b = a make a copy of a list?","tool":"jup","id":"u1l8"},{"t":"Day 6: Tuples","m":25,"w":["W1"],"day":6,"part":"Read the whole day.","learn":"A tuple is like a list that can't be changed after it's made. That makes it safe for things that should stay fixed, like a corner position (x, y).","code":"point = (3, 4)\nx, y = point          # unpacking\nprint(x, y, len(point))\nprint(tuple([1, 2]), list((1, 2)))","steps":["Read Day 6.","Do Level 1 tasks 1–5 (imaginary siblings are fine).","Do Level 2 tasks 1–4."],"bonus":"The rest of Level 2.","quiz":{"q":"What happens with t = (1, 2); t[0] = 5?","o":["t becomes (5, 2)","TypeError","Nothing"],"a":1,"why":"Tuples can't be changed, so Python stops with a TypeError."},"say":"When would you choose a tuple instead of a list?","tool":"jup","id":"u1l9"},{"t":"Day 7: Sets","m":25,"w":["W1"],"day":7,"part":"Read the whole day.","learn":"A set keeps only unique items, in no particular order. Sets are perfect for 'what do these two groups have in common?': union, intersection, difference and subset.","code":"a = {1, 2, 2, 3}\nb = {3, 4}\nprint(a)               # duplicates vanish\nprint(a | b, a & b, a - b)\nprint({3}.issubset(a))","steps":["Read Day 7.","Do Level 1 tasks 1–5.","Do Level 2 tasks 1–5."],"bonus":"Level 3.","quiz":{"q":"What is {1, 2, 2, 3}?","o":["{1, 2, 2, 3}","{1, 2, 3}","An error"],"a":1,"why":"A set keeps each value only once."},"say":"What's the difference between remove() and discard() on a set?","tool":"jup","id":"u1l10"},{"t":"Day 8: Dictionaries","m":30,"w":["W1"],"day":8,"part":"Read the whole day.","learn":"A dictionary maps keys to values, like a word to its meaning. You look things up by key, not by position.","code":"student = {\"name\": \"Syed\", \"city\": \"Lahore\", \"skills\": [\"Python\"]}\nstudent[\"skills\"].append(\"JS\")\nprint(student[\"name\"], student.get(\"age\"))\nprint(list(student.keys()), len(student))\nfor key, value in student.items():\n    print(key, \"->\", value)","steps":["Read Day 8.","Do exercises 1–11.","Print each key and value of your student dictionary with a loop."],"bonus":"","quiz":{"q":"student.get(\"age\") when there's no age key gives…","o":["None","KeyError","0"],"a":0,"why":"get() returns None for a missing key. student[\"age\"] would crash with a KeyError."},"say":"Why use .get() instead of d[\"key\"]?","tool":"jup","id":"u1l11"},{"t":"Day 9: Conditionals","m":30,"w":["W1"],"day":9,"part":"Read the whole day.","learn":"if / elif / else let your code make decisions. Python checks the conditions top to bottom and runs only the first one that's True.","code":"score = 82\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C or below\"\nprint(grade)","steps":["Read Day 9.","Do Level 1 tasks 1–3. If input() doesn't work in JupyterLite, give the variable a fixed value instead, e.g. base = 10.","Level 2, tasks 1 (grades) and 2 (seasons)."],"bonus":"Level 2, task 3 and Level 3.","quiz":{"q":"x = 12. if x > 10: … elif x > 5: … Which branch runs?","o":["Both","Only the first","Only the elif"],"a":1,"why":"Once a condition is True, Python skips the rest of the chain."},"say":"Why does the order of your elif conditions matter?","tool":"jup","id":"u1l12"},{"t":"Day 10: Loops, part 1","m":30,"w":["W1"],"day":10,"part":"Read from “Loops” up to “Nested For Loop”.","learn":"Loops repeat work. for goes through each item of a list or range(); while repeats as long as a condition is True. break stops a loop early and continue skips to the next round.","code":"for i in range(0, 11, 2):\n    print(i)\n\ncount = 3\nwhile count > 0:\n    print(\"countdown\", count)\n    count -= 1","steps":["Read Day 10 up to “Nested For Loop”.","Do Level 1 tasks 1, 2, 6, 7 and 8.","Rewrite one of your for loops as a while loop."],"bonus":"","quiz":{"q":"What does range(0, 10, 2) give?","o":["0 to 10","0, 2, 4, 6, 8","2, 4, 6, 8, 10"],"a":1,"why":"It starts at 0, goes up in steps of 2, and stops before 10."},"say":"When would you use while instead of for?","tool":"jup","id":"u1l13"},{"t":"Day 10: Loops, part 2","m":35,"w":["W1","W4"],"day":10,"part":"Read from “Nested For Loop” to the end.","learn":"A loop inside a loop runs the inner one fully for every step of the outer one. In Python, the indentation decides what is inside which loop, which was one of your engine bugs.","code":"for row in range(1, 6):\n    line = \"\"\n    for col in range(row):\n        line += \"#\"\n    print(line)","steps":["Read the rest of Day 10.","Do Level 1 tasks 3–5 (the patterns).","Level 2, tasks 1–2 (the sums). Then indent print(line) one step more, run it, and see what changes."],"bonus":"Level 3.","quiz":{"q":"An outer loop runs 3 times and the inner loop 4 times. How many inner steps in total?","o":["7","12","4"],"a":1,"why":"The inner loop runs all 4 steps for each of the 3 outer steps: 3 × 4 = 12."},"say":"Walk through your triangle loop out loud, line by line.","tool":"jup","id":"u1l14"},{"t":"Day 11: Functions, part 1","m":30,"w":["W1"],"day":11,"part":"Read from “Functions” up to “Function Returning a Value - Part 2”.","learn":"A function packages steps under a name so you can reuse them. Parameters are its inputs and return hands back its result.","code":"def area_of_circle(r):\n    return 3.14159 * r * r\n\ndef greet(name):\n    print(\"Hello\", name)\n\nprint(area_of_circle(2))\nresult = greet(\"Syed\")\nprint(result)   # None: greet prints but returns nothing","steps":["Read Day 11 up to “Function Returning a Value - Part 2”.","Do Level 1 tasks 1, 2, 4 and 6.","Write one function that prints and one that returns, and see the difference."],"bonus":"","quiz":{"q":"A function with no return statement gives back…","o":["0","None","An error"],"a":1,"why":"Without return, a function returns None."},"say":"What's the difference between print and return?","tool":"jup","id":"u1l15"},{"t":"Day 11: Functions, part 2","m":35,"w":["W1"],"day":11,"part":"Read from “Function Returning a Value - Part 2” to the end.","learn":"Functions get more flexible with default values, *args (any number of arguments) and **kwargs (named ones). Functions can even be passed into other functions.","code":"def add_all(*nums):\n    return sum(nums)\n\ndef power(base, exp=2):\n    return base ** exp\n\nprint(add_all(1, 2, 3), power(5), power(2, 10))","steps":["Read the rest of Day 11.","Do Level 1 tasks 3, 5 and 7–10.","Explain *args in your Journal with one example."],"bonus":"Level 2.","quiz":{"q":"def f(*nums): … then f(1, 2, 3). What is nums?","o":["A list","A tuple (1, 2, 3)","The number 6"],"a":1,"why":"*args collects the extra arguments into a tuple."},"say":"Explain *args to someone who has never seen it.","tool":"jup","id":"u1l16"},{"t":"Day 12: Modules","m":30,"w":["W1"],"day":12,"part":"Read the whole day.","learn":"A module is a Python file you can import. Python ships with useful ones like math and random, and you can write your own.","code":"import math\nimport random\nfrom math import pi\nprint(math.sqrt(16), pi)\nprint(random.randint(1, 6))\nprint(random.choice([\"red\", \"green\", \"blue\"]))","steps":["Read Day 12.","Do Level 1 tasks 1–3.","In JupyterLite's file browser make mymodule.py with one function, then import it in your notebook."],"bonus":"Level 2 and 3.","quiz":{"q":"Can random.randint(1, 6) return 6?","o":["Yes","No","Only on Fridays"],"a":0,"why":"randint includes both ends of the range."},"say":"Why split code into modules?","tool":"jup","id":"u1l17"},{"t":"Day 13: List comprehension and lambda","m":30,"w":["W1"],"day":13,"part":"Read the whole day.","learn":"A list comprehension builds a list in one line: [what for item in items if condition]. A lambda is a tiny function without a name.","code":"squares = [x * x for x in range(6)]\nevens = [x for x in range(10) if x % 2 == 0]\nflat = [n for row in [[1, 2], [3, 4]] for n in row]\nslope = lambda x1, y1, x2, y2: (y2 - y1) / (x2 - x1)\nprint(squares, evens, flat, slope(0, 0, 2, 4))","steps":["Read Day 13.","Do exercises 1, 2, 4, 6 and 7.","Rewrite one of your comprehensions as a normal for loop."],"bonus":"Exercises 3 and 5.","quiz":{"q":"What is [x for x in range(6) if x % 2 == 0]?","o":["[0, 2, 4]","[2, 4, 6]","[1, 3, 5]"],"a":0,"why":"range(6) is 0–5, and the if keeps only the even ones."},"say":"Turn one comprehension into a normal loop, out loud.","tool":"jup","id":"u1l18"},{"t":"Day 14: Higher-order functions","m":35,"w":["W1"],"day":14,"part":"Read the whole day. Skim the decorators part.","learn":"A higher-order function takes or returns another function. map changes every item, filter keeps some items, and reduce combines them all into one value.","code":"from functools import reduce\nnums = [1, 2, 3, 4]\nprint(list(map(lambda x: x * x, nums)))\nprint(list(filter(lambda x: x > 2, nums)))\nprint(reduce(lambda a, b: a + b, nums))","steps":["Read Day 14.","Do Level 1 tasks 1 and 3–6.","Do Level 2 tasks 1–5."],"bonus":"The rest of Level 2, and Level 3.","quiz":{"q":"What is list(filter(lambda x: x > 2, [1, 2, 3, 4]))?","o":["[3, 4]","[True, True]","[1, 2]"],"a":0,"why":"filter keeps only the items where the function gives True."},"say":"What's the difference between map and filter?","tool":"jup","id":"u1l19"},{"t":"Day 15: Python errors","m":25,"w":["W4"],"day":15,"part":"Read the whole day and try every example.","learn":"Errors are messages, not failures. Read a traceback from the bottom: the last line names the error type and the message, and the lines above show where it happened.","code":"nums = [1, 2, 3]\nprint(nums[3])        # IndexError\nprint(\"age: \" + 15)   # TypeError\nprint(totl)           # NameError\nprint(10 / 0)         # ZeroDivisionError","steps":["Read Day 15.","Run each example so you've seen every error type once.","Copy the last line of each traceback into your Journal, with the fix next to it."],"bonus":"","quiz":{"q":"nums has 3 items. Why does nums[3] give an IndexError?","o":["The list is empty","You asked for a 4th item","Wrong type"],"a":1,"why":"Indexes start at 0, so the items are 0, 1 and 2."},"say":"Which line of a traceback do you read first, and why?","tool":"jup","id":"u1l20"},{"t":"Checkpoint: text analyser","m":40,"w":["W1","W3"],"day":null,"part":"","learn":"Time to use everything at once: strings, lists, dictionaries, loops and functions, in one small project you write yourself.","code":"def analyse(text):\n    counts = {}\n    for word in text.lower().split():\n        # count each word here\n        pass\n    return counts","steps":["Finish analyse(text) so it returns a dictionary of word counts.","Print the 3 most common words, and the longest word.","Test it on a paragraph from one of your school books."],"bonus":"Ignore punctuation using what you learned about strings.","quiz":{"q":"Which type is best for counting words?","o":["list","dict","tuple"],"a":1,"why":"A dict maps each word to its count, and looks words up fast."},"say":"Walk through analyse() from the first line to the return.","tool":"jup","id":"u1l21"},{"t":"Checkpoint: explain-back","m":20,"w":["W3"],"day":null,"part":"","learn":"Explaining is its own skill, and it's the one the interview tested. Record yourself, no notes.","code":null,"steps":["Open your voice recorder.","In 2 minutes: list vs tuple vs set vs dict, with an example of when you'd use each.","Then explain your analyse() function. Listen back once and note where you hesitated."],"bonus":"","quiz":{"q":"What's the best sign you understand your code?","o":["It runs","You can explain each line without notes","AI says it's right"],"a":1,"why":"Running proves it works. Explaining proves you understand it."},"say":"Give your 2-minute explanation again, right now.","tool":"jup","id":"u1l22"}]},{"name":"Python for maths and physics","fig":"atom","src":"Your engine, rebuilt properly","lessons":[{"t":"Matrices as lists of lists","m":45,"w":["W1"],"tool":"jup","learn":"A matrix in Python is a list of rows, read as m[row][col], and both counts start at 0. Mixing up row and column was one of the engine bugs, so this is the lesson that fixes it.","code":"m = [[1, 2, 3],\n     [4, 5, 6],\n     [7, 8, 9]]\nprint(m[1])                         # row 2\nprint([row[0] for row in m])        # column 1\nprint([m[i][i] for i in range(3)])  # diagonal","steps":["Type the code and run it.","Before running print(m[2][0]), predict the answer and write it in your Journal. Then check.","Print the other diagonal (3, 5, 7) without help."],"quiz":{"q":"m = [[1, 2], [3, 4]]. What is m[1][0]?","o":["2","3","4"],"a":1,"why":"m[1] is the second row, [3, 4], and [0] picks its first item, 3."},"say":"Why does m[1][0] come from the second row?","id":"u2l1"},{"t":"Write dot() and transpose() yourself","m":45,"w":["W1"],"tool":"jup","learn":"A function packages steps under a name. dot() multiplies matching items and adds them up. Next you write transpose(): the new row c is the old column c.","code":"def dot(a, b):\n    total = 0\n    for k in range(len(a)):\n        total += a[k] * b[k]\n    return total\n\nprint(dot([1, 2, 3], [4, 5, 6]))","steps":["Type dot() and check that it prints 32.","Write transpose(m) yourself. Hint: loop over columns first, then build each new row.","Check that transpose([[1, 2], [3, 4]]) gives [[1, 3], [2, 4]]."],"quiz":{"q":"dot([1, 2, 3], [4, 5, 6]) = ?","o":["32","21","[4, 10, 18]"],"a":0,"why":"1×4 + 2×5 + 3×6 = 4 + 10 + 18 = 32."},"say":"Walk through dot([1, 2], [3, 4]) out loud, one loop step at a time.","id":"u2l2"},{"t":"Test your functions with assert","m":40,"w":["W4"],"tool":"jup","learn":"assert checks that something is true and crashes loudly if it isn't. It's a free test you can put under every function.","code":"assert dot([1, 2], [3, 4]) == 11\nassert transpose([[1, 2], [3, 4]]) == [[1, 3], [2, 4]]\nprint(\"all tests passed\")","steps":["Write 3 asserts for dot() and 3 for transpose().","Break transpose on purpose and watch an assert fail.","Fix it, and keep the tests at the bottom of your notebook."],"quiz":{"q":"What does assert 2 + 2 == 5 do?","o":["Nothing","Raises an AssertionError","Prints False"],"a":1,"why":"The condition is false, so Python stops with an AssertionError."},"say":"Why test a function before you build on top of it?","id":"u2l3"},{"t":"Gaussian elimination from a blank page","m":90,"w":["W1","W3"],"tool":"jup","learn":"Gaussian elimination has two phases. First, forward elimination makes zeros below the diagonal. Then back substitution solves from the last row up. Back substitution runs after the elimination loop has finished; putting it inside was the engine bug.","code":"# Plan only. Write the real code yourself.\n# 1) for each column k:\n#      for each row i below k:\n#        factor = A[i][k] / A[k][k]\n#        row i -= factor * row k   (and b[i] too)\n# 2) for i from the last row up:\n#      x[i] = (b[i] - sum of A[i][j]*x[j] for j > i) / A[i][i]","steps":["Start from a blank notebook, with no peeking at engine.js.","Solve 2x + y − z = 8, −3x − y + 2z = −11, −2x + y + 2z = −3. The answer is x = 2, y = 3, z = −1.","Add an assert for the answer. If you're stuck for more than 15 minutes, ask the AI for one hint only."],"quiz":{"q":"When does back substitution run?","o":["Inside the elimination loop","After elimination finishes","Before elimination"],"a":1,"why":"It needs every zero below the diagonal to be in place first."},"say":"Explain forward elimination in 3 sentences.","id":"u2l4"},{"t":"Step through your solver in Python Tutor","m":30,"w":["W4","W1"],"tool":"tutor","learn":"Python Tutor draws your variables and lists at every step. It's a debugger that works in any tablet browser, with no F12 needed.","code":null,"steps":["Paste your solver into Python Tutor and tap Visualize.","Tap Next step by step and watch A change.","Stop at the first zero below the diagonal, and sketch that moment in your Journal."],"quiz":{"q":"What does stepping show you that print() doesn't?","o":["Faster code","Every variable at every step","It fixes the bug"],"a":1,"why":"You see the whole state change, not just the lines you remembered to print."},"say":"What surprised you while stepping through?","id":"u2l5"},{"t":"Add partial pivoting yourself","m":60,"w":["W1","W8"],"tool":"jup","learn":"Dividing by a tiny pivot blows up rounding errors, or divides by zero. Partial pivoting fixes this: before clearing column k, swap in the row with the largest absolute value in that column.","code":"p = max(range(k, n), key=lambda i: abs(A[i][k]))\nA[k], A[p] = A[p], A[k]\nb[k], b[p] = b[p], b[k]","steps":["Add pivoting to your solver.","Test it on A = [[0, 1], [1, 1]], b = [1, 2]. It fails without pivoting.","Ask the AI to \"review only, don't rewrite\", then type any fixes yourself."],"quiz":{"q":"Why choose the largest value as the pivot?","o":["It's faster","It avoids dividing by tiny numbers","Python requires it"],"a":1,"why":"A big divisor keeps the errors small."},"say":"What should your solver do if every pivot candidate is almost 0?","id":"u2l6"},{"t":"NumPy: check your solver","m":60,"w":["W1"],"tool":"jup","learn":"NumPy gives Python fast arrays. np.linalg.solve does the same job as your solver, written in C. Comparing the two answers is how you test your solver.","code":"import numpy as np\nA = np.array([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], dtype=float)\nb = np.array([8, -11, -3], dtype=float)\nprint(np.linalg.solve(A, b))\nprint(A[:, 0])   # first column","steps":["Run it in JupyterLite, which has NumPy built in.","Check that np.allclose(your_answer, numpy_answer) is True.","Time both with %timeit and compare."],"quiz":{"q":"What does A[:, 0] give?","o":["The first row","The first column","An error"],"a":1,"why":"':' means every row, and 0 means column 0."},"say":"Why write your own solver when NumPy already has one?","id":"u2l7"},{"t":"Simulate a projectile with air resistance","m":90,"w":["W1","W3"],"tool":"jup","learn":"Euler steps are the core of computational physics. Take a small time step dt, update the velocity from the forces, then update the position from the velocity, and repeat.","code":"import matplotlib.pyplot as plt\ndt, g, k = 0.01, 9.81, 0.1\nx, y, vx, vy = 0, 0, 20, 20\nxs, ys = [], []\nwhile y >= 0:\n    vx -= k * vx * dt\n    vy -= (g + k * vy) * dt\n    x += vx * dt\n    y += vy * dt\n    xs.append(x); ys.append(y)\nplt.plot(xs, ys); plt.show()","steps":["Run it and look at the curve.","Set k = 0 and compare the range with the formula v²·sin(2θ)/g.","Try dt = 0.1 and dt = 0.001, and plot both on one graph."],"quiz":{"q":"What happens with a much bigger dt?","o":["More accurate","Less accurate","No change"],"a":1,"why":"Big steps skip over how the curve really bends, so the errors pile up."},"say":"Explain one Euler step out loud.","id":"u2l8"},{"t":"Teach the simulation to someone at home","m":15,"w":["W3"],"tool":null,"learn":"Teaching someone is the strongest test of whether you understand something. If you need jargon to explain it, part of the idea isn't clear yet.","code":null,"steps":["Pick someone at home.","Explain the projectile simulation in 2 minutes, with no jargon.","Write down one question they asked that you couldn't answer."],"quiz":{"q":"You can't explain it without jargon. That probably means…","o":["they aren't smart enough","you don't fully understand it yet","jargon is required"],"a":1,"why":"Jargon often covers the part you haven't really understood yet."},"say":"Repeat your no-jargon explanation now.","id":"u2l9"}]},{"name":"JavaScript and the browser","fig":"braces","lessons":[{"t":"Your Python-to-JS cheat sheet","m":30,"w":["W2"],"tool":null,"learn":"JavaScript uses the same ideas as Python, spelled differently. Your engine translation broke on exactly these spellings.","code":"// comment              # comment\nlet x = 5;              x = 5\nfor (let i = 0; i < n; i++) {}   for i in range(n):\narr.length              len(arr)\nMath.sqrt(2)            math.sqrt(2)\nnull                    None\n===                     ==","steps":["Write your own cheat sheet in the Journal with your stylus.","Add the 4 mistakes from your translation: #, lenght, Maths and Null.","Keep it open while you work through this unit."],"quiz":{"q":"How do you get a list's length in JS?","o":["len(arr)","arr.length","arr.lenght"],"a":1,"why":"length is a property, spelled l-e-n-g-t-h."},"say":"Name three Python-to-JS differences without looking.","id":"u3l1"},{"t":"Matrices in JavaScript","m":45,"w":["W2"],"tool":"pen","learn":"JS arrays work like Python lists. map() builds a new array by running a function on every item.","code":"const m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];\nconsole.log(m[1]);\nconsole.log(m.map(row => row[0]));\nconsole.log(m.map((row, i) => row[i]));","steps":["Open CodePen and show the JS panel and the Console.","Redo row, column and diagonal in JS.","Write transpose in JS and compare it with your Python version."],"quiz":{"q":"What does m.map(row => row[0]) return?","o":["The first row","The first column","The length"],"a":1,"why":"It takes item 0 from every row, which is the first column."},"say":"How is map() like a Python list comprehension?","id":"u3l2"},{"t":"Port your solver to JavaScript","m":60,"w":["W2","W1"],"tool":"pen","learn":"Port line by line and keep the same test, so you know the two versions agree: x = 2, y = 3, z = −1.","code":"console.assert(Math.abs(x[0] - 2) < 1e-9, \"x should be 2\");","steps":["Port your Python solver to JS by hand, without AI.","Use your cheat sheet every time you're unsure.","Add console.assert checks for x, y and z."],"quiz":{"q":"What does console.assert(false, \"msg\") do?","o":["Throws and stops","Logs an error message","Nothing"],"a":1,"why":"It logs the message but doesn't stop the program."},"say":"Which line was hardest to port, and why?","id":"u3l3"},{"t":"Step through JavaScript in Python Tutor","m":45,"w":["W4"],"tool":"tutor","learn":"Python Tutor also runs JavaScript. Stepping through code you've just ported is the quickest way to find translation bugs.","code":null,"steps":["Choose JavaScript in Python Tutor and paste your solver.","Step until the first row swap or elimination.","Compare it with what the Python version did at the same step."],"quiz":{"q":"Your JS answer differs from Python. What's the best first move?","o":["Rewrite everything","Step through both and find the first step where they differ","Ask AI for new code"],"a":1,"why":"The first step where they differ points straight at the bug."},"say":"Explain the first difference you found.","id":"u3l4"},{"t":"Mock interview #1","m":30,"w":["W3"],"tool":null,"learn":"Interview answers work best in a pattern: say what the code does, how it does it, and why you built it that way.","code":null,"steps":["Open the AI planner and tap Mock interview, or ask a friend.","Answer 5 questions about your JS solver out loud.","Record yourself and rewatch one answer."],"quiz":{"q":"What's a strong structure for an answer?","o":["What, how, why","Read the code out","Say AI wrote it"],"a":0,"why":"What, how, why shows you understand the purpose, not just the syntax."},"say":"Answer this: what does solve_numbers do, and why?","id":"u3l5"},{"t":"A button that changes text","m":40,"w":["W6"],"tool":"pen","learn":"Pages react through events. addEventListener connects an event, like a click, to a function that runs when it happens.","code":"<button id=\"b\">Tap me</button>\n<p id=\"out\">Waiting…</p>\n<script>\ndocument.getElementById(\"b\").addEventListener(\"click\", () => {\n  document.getElementById(\"out\").textContent = \"Tapped!\";\n});\n<\/script>","steps":["Build it in CodePen (the HTML goes in the HTML panel).","Make it count taps: Tapped 1, Tapped 2 and so on.","Change the colour on every tap."],"quiz":{"q":"What is addEventListener's second argument?","o":["The event name","The function to run","The element"],"a":1,"why":"The first argument is the event name, and the second is the function that runs."},"say":"What happens, step by step, when you tap the button?","id":"u3l6"},{"t":"Canvas: four draggable dots","m":90,"w":["W2"],"tool":"pen","learn":"Pointer events cover a mouse, a finger and your stylus all at once. That's why the scanner's dots work everywhere.","code":"canvas.addEventListener(\"pointerdown\", e => {\n  // find the nearest dot to e.offsetX, e.offsetY\n});\ncanvas.addEventListener(\"pointermove\", e => {\n  // if dragging, move that dot and redraw\n});","steps":["Draw a four-sided shape on a canvas with 4 circles at its corners.","Drag the nearest dot with your stylus on pointerdown and pointermove.","Redraw the shape every time a dot moves."],"quiz":{"q":"Which event works for a mouse, a finger and a stylus?","o":["click","pointermove","mousemove"],"a":1,"why":"Pointer events cover every kind of input."},"say":"How does your code know which dot you grabbed?","id":"u3l7"},{"t":"Show the 8 numbers live","m":90,"w":["W3","W1"],"tool":"pen","learn":"Connect your JS solver to the dots, so every drag rebuilds the 8 equations and shows the new numbers.","code":null,"steps":["On pointermove, read the 4 dot positions.","Solve for h0 to h7 and show them in a <pre>, rounded to 3 decimals.","Make the dots form a bow-tie and see what happens to the numbers."],"quiz":{"q":"Why recompute on every pointermove?","o":["To look busy","The numbers depend on the dot positions","It's required"],"a":1,"why":"Each drag changes the corners, so the map changes too."},"say":"Why do the numbers go wild with a bow-tie?","id":"u3l8"},{"t":"Record a 2-minute explain video","m":15,"w":["W3"],"tool":null,"learn":"A short explain video is practice for demos and interviews.","code":null,"steps":["Screen-record your live numbers page.","Explain it for 2 minutes: the dots, the equations, the solver, the numbers.","Watch it back once and note one thing to improve."],"quiz":{"q":"What should a demo video open with?","o":["The code","What it does, shown live","Your setup"],"a":1,"why":"Show the result first, then explain how it works."},"say":"Give your opening line for the video.","id":"u3l9"}]},{"name":"HTML and CSS","fig":"boxes","lessons":[{"t":"Flexbox Froggy and Grid Garden","m":60,"w":["W6"],"tool":"frog","learn":"Flexbox lines things up in one direction, and Grid places things in rows and columns. Between them they handle almost every layout.","code":null,"steps":["Play Flexbox Froggy to level 24.","Play Grid Garden to level 28.","In your Journal, write the 5 properties you used most."],"quiz":{"q":"In Flexbox, justify-content controls…","o":["the main axis","the cross axis","the font"],"a":0,"why":"justify-content controls the main axis and align-items controls the cross axis."},"say":"Flexbox or Grid for a nav bar? Why?","id":"u4l1"},{"t":"Rebuild the Doc Scanner header by hand","m":60,"w":["W6"],"tool":"pen","learn":"Semantic HTML names what things are: header, nav, main. That helps screen readers and helps you read your own code later.","code":"<header class=\"top\">\n  <div class=\"logo\">DS</div>\n  <nav>\n    <a href=\"#scan\">Scanner</a>\n    <a href=\"#story\">Story</a>\n  </nav>\n</header>","steps":["Rebuild the Doc Scanner header in CodePen by hand.","Lay it out with Flexbox: logo on the left, links on the right.","Style it with a dark background and a yellow highlight on the active link."],"quiz":{"q":"Which tag is semantic?","o":["<div>","<nav>","<span>"],"a":1,"why":"<nav> says what the element is. A <div> says nothing."},"say":"Why use <nav> instead of <div>?","id":"u4l2"},{"t":"Make it work in portrait and landscape","m":45,"w":["W6"],"tool":"pen","learn":"Media queries change styles depending on the screen. Your tablet turns, so test both portrait and landscape.","code":"@media (orientation: portrait) {\n  nav { flex-direction: column; }\n}","steps":["Open your header's full-page view on the tablet.","Rotate the tablet and see what breaks.","Fix it with one media query."],"quiz":{"q":"What does @media (max-width: 600px) do?","o":["Applies styles on screens 600px wide or less","Sets the width to 600px","Hides the page"],"a":0,"why":"It's a condition: the styles inside apply only when it's true."},"say":"What did your media query change, and why?","id":"u4l3"},{"t":"Inspect your page with Eruda","m":30,"w":["W6","W4"],"tool":"eruda","learn":"A tablet has no F12 key. Eruda adds a console and an elements inspector inside your own page.","code":"<script src=\"https://cdn.jsdelivr.net/npm/eruda\"><\/script>\n<script>eruda.init();<\/script>","steps":["Add Eruda to your header page.","Tap the gear button and open Elements, then inspect the nav.","Change a colour live in Eruda, then copy the fix into your CSS."],"quiz":{"q":"Why do you need Eruda on a tablet?","o":["Speed","There's no built-in DevTools","Required by CodePen"],"a":1,"why":"Mobile browsers hide DevTools, and Eruda brings them back."},"say":"Describe how you found one bug with Eruda.","id":"u4l4"},{"t":"Portfolio, part 1: structure","m":60,"w":["W6"],"tool":"pen","learn":"A portfolio is a page about you and your projects. Get the structure right first and style it later.","code":null,"steps":["Plan it in your Journal: About, Projects (Doc Scanner, NASA site), Contact.","Write the HTML only, with semantic tags.","No AI code. Check the content reads well with no CSS at all."],"quiz":{"q":"Why build the structure before styling?","o":["Styling is optional","Content decides the layout","It's faster to type"],"a":1,"why":"You design around real content, not around guesses."},"say":"Walk through your page structure.","id":"u4l5"},{"t":"Portfolio, part 2: style and motion","m":60,"w":["W6"],"tool":"pen","learn":"Smooth animations change only transform and opacity, because the browser can draw those cheaply. That's what fixed the lag in Doc Scanner.","code":".card { transition: transform .2s, opacity .2s; }\n.card:hover { transform: translateY(-4px); }","steps":["Style the portfolio with Flexbox or Grid.","Add one fade-in and one hover lift, using transform and opacity only.","Check it in both orientations on your tablet."],"quiz":{"q":"Which property is cheapest to animate?","o":["width","transform","box-shadow"],"a":1,"why":"transform doesn't change the layout, so the browser doesn't have to recalculate it."},"say":"Why did backdrop-filter make Doc Scanner lag?","id":"u4l6"},{"t":"Why caching breaks your updates","m":15,"w":["W6","W4"],"tool":null,"learn":"Browsers keep old CSS and JS to load pages faster. Adding ?v=2 to a file name makes it look like a new file, so the browser fetches the update.","code":"<link rel=\"stylesheet\" href=\"style.css?v=2\">","steps":["Read the code above.","In your Journal, explain why your changes once didn't show up.","Write when you'd change v=2 to v=3."],"quiz":{"q":"What does ?v=2 do?","o":["Makes the file version 2","Makes the browser treat it as a new file","Nothing"],"a":1,"why":"A different address means the browser can't use its old cached copy."},"say":"Explain caching to a teammate in two sentences.","id":"u4l7"}]},{"name":"Git and teamwork","fig":"branch","lessons":[{"t":"Your first Codespace: add, commit, log","m":45,"w":["W5"],"tool":"cs","learn":"A Codespace is a full computer in your browser: VS Code, a terminal and git. GitHub gives you free hours every month, so you don't need a laptop.","code":"git status\ngit add .\ngit commit -m \"First commit\"\ngit log --oneline\ngit diff","steps":["Create a repo called portfolio and upload your portfolio HTML.","Tap Code → Codespaces → Create codespace.","Edit a line and run each command above. Then stop the Codespace to save your free hours."],"quiz":{"q":"What does git add do?","o":["Uploads to GitHub","Stages changes for the next commit","Deletes files"],"a":1,"why":"add stages changes, commit saves them, and push uploads them."},"say":"Explain add, commit and push.","id":"u5l1"},{"t":"Branches and pull requests","m":45,"w":["W5"],"tool":"cs","learn":"A branch is a safe copy of your project to work on. A pull request asks to merge that branch back into main.","code":"git switch -c feature/header\n# edit something\ngit commit -am \"New header\"\ngit push -u origin feature/header","steps":["Make the branch and a change, then push it.","Open a pull request on GitHub.","Merge it yourself, then delete the branch."],"quiz":{"q":"Why work on a branch?","o":["It's faster","main stays safe while you experiment","GitHub requires it"],"a":1,"why":"If the experiment fails, main is untouched."},"say":"Explain the branch → pull request → merge flow.","id":"u5l2"},{"t":"Make a merge conflict and fix it","m":45,"w":["W5"],"tool":"cs","learn":"A conflict happens when two branches change the same lines. Current is your branch and incoming is theirs. Only choose both when both sides are really needed. That's the lesson of the duplicated \"Under the hood\".","code":"<<<<<<< current\nmy line\n=======\ntheir line\n>>>>>>> incoming","steps":["Make two branches that edit the same line differently.","Merge one, then the other, so you get a conflict.","Resolve it by hand and make sure no <<<<<<< marker is left."],"quiz":{"q":"The incoming side is empty and current has your new lines. What do you pick?","o":["Incoming","Current","Both, without thinking"],"a":1,"why":"Picking incoming would delete your work. Current keeps it."},"say":"Explain what went wrong with Accept both on the hackathon.","id":"u5l3"},{"t":"Publish with GitHub Pages","m":30,"w":["W5"],"tool":"gh","learn":"GitHub Pages turns a repo into a live website for free.","code":null,"steps":["In the repo's Settings → Pages, choose Deploy from branch → main.","Wait for the Actions build to turn green.","Open your live link on the tablet and share it."],"quiz":{"q":"Your site shows an old version. What do you check first?","o":["Delete the repo","The Actions build status and a hard refresh","Rename the files"],"a":1,"why":"Either the build is still running or failed, or your browser is showing a cached copy."},"say":"Explain how your page gets from the repo to the web.","id":"u5l4"},{"t":"Mock interview #2","m":20,"w":["W3","W5"],"tool":null,"learn":"Mock interview #2, on git and your portfolio.","code":null,"steps":["Use the planner's Mock interview button.","Answer 5 questions out loud.","Note your weakest answer and practise it twice."],"quiz":{"q":"In an interview you get a question you don't know. What's best?","o":["Guess confidently","Say what you do know and how you'd find out the rest","Stay silent"],"a":1,"why":"Honest reasoning scores better than a confident bluff."},"say":"Explain a merge conflict you resolved.","id":"u5l5"}]},{"name":"Building with AI","fig":"robot","lessons":[{"t":"Write a spec before any prompt","m":30,"w":["W7","W8"],"tool":null,"learn":"A spec is 5 lines you write before you ask the AI for anything. It keeps you in charge of what gets built.","code":"Goal: orbit simulator in the browser\nInputs: planet mass, start position, velocity\nOutputs: animated orbit + energy readout\nEdge case: crash into the planet\nTest: energy stays roughly constant","steps":["Write the orbit sim spec in your Journal.","Cut anything that isn't needed for the first version.","Only after that, plan your first AI question."],"quiz":{"q":"Why write the spec before prompting?","o":["AI needs it","It sets the scope, so you stay in charge","For marks"],"a":1,"why":"Without a spec, the AI decides what you're building."},"say":"Read your spec out loud in 30 seconds.","id":"u6l1"},{"t":"Write the orbit physics yourself","m":90,"w":["W1","W3"],"tool":"pen","learn":"Gravity pulls towards the planet with a = −GM·r/|r|³. Each step, update v from a and then r from v, the same Euler idea as the projectile.","code":"const r = Math.hypot(x, y);\nconst ax = -GM * x / r**3, ay = -GM * y / r**3;\nvx += ax * dt; vy += ay * dt;\nx += vx * dt;  y += vy * dt;","steps":["Write the physics step yourself, with no AI.","Draw the planet and the moving dot on a canvas.","Test it: print the energy every 100 steps and check it barely changes."],"quiz":{"q":"Why should total energy stay roughly constant?","o":["It looks nicer","Nothing in space removes energy, so a changing total means a bug","Canvas needs it"],"a":1,"why":"If the energy drifts a lot, dt is too big or the maths is wrong."},"say":"Explain your physics step line by line.","id":"u6l2"},{"t":"Let AI help with the UI, in small diffs","m":60,"w":["W8"],"tool":null,"learn":"Now the AI can help, but only with the UI, one small change at a time. You read, run and test every change before the next one.","code":"Good prompt:\n\"Here is my canvas code. Suggest ONLY how to add a\nslider for planet mass. Do not change the physics.\"","steps":["Ask for one UI feature, such as a mass slider.","Read every changed line before you use it.","Run it and test it. If you can't explain the change, don't keep it."],"quiz":{"q":"Which prompt keeps you in control?","o":["\"Build the whole app\"","\"Add only a mass slider, don't touch the physics\"","\"Fix everything\""],"a":1,"why":"Small, scoped requests mean small changes you can check."},"say":"Explain the code the AI added.","id":"u6l3"},{"t":"Keep an honest AI log","m":15,"w":["W8"],"tool":null,"learn":"An AI log makes declaring AI use and answering interview questions easy.","code":"Date | What I asked | What AI gave | What I changed","steps":["Start the log in your Learning log (More → Settings).","Add every AI interaction from this project.","Mark which lines of code are fully yours."],"quiz":{"q":"Why keep an AI log?","o":["To hide AI use","To declare it honestly and remember your choices","For the AI"],"a":1,"why":"Being honest is easy when you have the record."},"say":"Summarise what the AI did and what you did.","id":"u6l4"},{"t":"Feature freeze","m":60,"w":["W7"],"tool":null,"learn":"A feature freeze 48 hours before a deadline means no new features, only bug fixes and practising your explanation.","code":null,"steps":["List the features that are done and stop adding new ones.","Fix your top 3 bugs.","Spend the time you'd have spent on features rehearsing your explanation."],"quiz":{"q":"It's 24 hours before the deadline and you have a cool new idea. What do you do?","o":["Build it","Write it down for version 2","Rewrite the UI"],"a":1,"why":"New code this late risks breaking what already works."},"say":"What did you cut, and why?","id":"u6l5"},{"t":"Write the README","m":45,"w":["W7","W8"],"tool":"gh","learn":"A README explains what the project is, how it works, how to run it, and who did what, including the AI.","code":"# Orbit Sim\nWhat it does …\nHow it works …\nRun it …\nAI use: …","steps":["Write the README in the repo, using GitHub's editor.","Include a screenshot and the live link.","Add an honest AI declaration based on your log."],"quiz":{"q":"What should every README have?","o":["Jokes","What it is and how to run it","Only the code"],"a":1,"why":"A stranger should understand the project in 30 seconds."},"say":"Read your README's first paragraph out loud.","id":"u6l6"},{"t":"Mock interview #3","m":30,"w":["W3"],"tool":null,"learn":"Mock interview #3, on the orbit sim.","code":null,"steps":["Use the planner's Mock interview button.","Answer 10 questions.","Score yourself out of 10 on clarity."],"quiz":{"q":"The judge asks why you chose Euler steps. What's the best answer?","o":["AI chose it","It's simple and accurate enough with a small dt, and I tested the energy","No reason"],"a":1,"why":"Give the reason and the evidence."},"say":"Why did you choose Euler steps?","id":"u6l7"}]},{"name":"Capstone: Doc Scanner, yours","fig":"scanner","lessons":[{"t":"Engine: the 8×8 system","m":90,"w":["W1","W3"],"tool":"jup","learn":"Each corner (u, v) → (x, y) gives 2 equations, so 4 corners give the 8 equations for h0 to h7.","code":"# for each corner:\n# [u, v, 1, 0, 0, 0, -u*x, -v*x] · h = x\n# [0, 0, 0, u, v, 1, -u*y, -v*y] · h = y","steps":["Build the 8×8 matrix from 4 corner pairs in Python.","Solve it with your own solver.","Check the result against np.linalg.solve."],"quiz":{"q":"How many equations does each corner give?","o":["1","2","4"],"a":1,"why":"One for x and one for y."},"say":"Explain where the −u·x term comes from.","id":"u7l1"},{"t":"Warp: backward mapping and blending","m":90,"w":["W1","W2"],"tool":"pen","learn":"Backward mapping goes through each scan pixel, works out where it lands in the photo, and blends the 4 nearest photo pixels. Every pixel gets a colour, so there are no holes.","code":null,"steps":["Write the warp loop in JS on a canvas.","Sample at pixel centres (i + 0.5).","Add bilinear blending and compare it with nearest-pixel copying."],"quiz":{"q":"Why map backward rather than forward?","o":["It's faster to type","Every output pixel gets a colour, so there are no holes","Forward is illegal"],"a":1,"why":"With forward mapping, some output pixels never get hit."},"say":"Explain bilinear blending in two sentences.","id":"u7l2"},{"t":"Reject bow-ties with cross products","m":45,"w":["W1","W4"],"tool":"pen","learn":"Take the cross product of each pair of neighbouring edges. If all four have the same sign, the shape is a proper page. If the signs are mixed, it's a bow-tie or folded in.","code":"cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);","steps":["Compute the 4 cross products around the shape.","Turn the outline red if the signs are mixed.","Test it with a bow-tie and with a shape folded inwards."],"quiz":{"q":"What do mixed signs mean?","o":["A perfect square","The shape folds or crosses itself","A big page"],"a":1,"why":"A proper four-sided page turns the same way at every corner."},"say":"Explain why a bow-tie breaks the maths.","id":"u7l3"},{"t":"Build the scanner UI","m":90,"w":["W6"],"tool":"pen","learn":"Put it all together: draggable dots, the live warp and a download button, all yours.","code":null,"steps":["Combine the dots, the solver, the warp and the validation.","Add a download button using canvas.toBlob.","Test it with your stylus in both orientations."],"quiz":{"q":"Where should the heavy warp run while you drag?","o":["At full size, every move","On a smaller preview, then full size when you stop","Never"],"a":1,"why":"The preview keeps it smooth, and the final render keeps the quality."},"say":"Walk through what happens from a tap to a new scan.","id":"u7l4"},{"t":"Push with a branch and deploy","m":30,"w":["W5"],"tool":"cs","learn":"Ship it the professional way: on a branch, through a pull request, then out on Pages.","code":"git switch -c release\ngit commit -am \"Doc Scanner, my build\"\ngit push -u origin release","steps":["Push your scanner on a branch.","Open a pull request and merge it.","Deploy with Pages and test the live link."],"quiz":{"q":"Why merge through a pull request even when you work alone?","o":["It's required","It shows you a reviewable diff before it goes live","For stars"],"a":1,"why":"You catch mistakes before they reach main."},"say":"Explain your release steps.","id":"u7l5"},{"t":"Final mock interview on camera","m":30,"w":["W3"],"tool":null,"learn":"The final test: the interview you wish you'd had. Record it, then compare it with the real one.","code":null,"steps":["Ask the planner for 10 engine.js-style questions.","Answer them on camera with no notes.","Watch it next to your old interview and write down 3 ways you've improved."],"quiz":{"q":"What's changed since the hackathon?","o":["Nothing","I can explain every line I wrote","I memorised answers"],"a":1,"why":"That was the goal of all 48 lessons."},"say":"Explain the whole Doc Scanner engine in 2 minutes.","id":"u7l6"}]}];
+const MORE=[{"d":16,"t":"Date and time","tool":"jup","note":"The datetime module: today's date, formatting, and time between two dates."},{"d":17,"t":"Exception handling","tool":"jup","note":"try / except so your programs survive bad input instead of crashing."},{"d":18,"t":"Regular expressions","tool":"jup","note":"Search text with patterns, e.g. find every email or number in a paragraph."},{"d":19,"t":"File handling","tool":"jup","note":"Read and write text, CSV and JSON files. Upload the data files from the repo into JupyterLite."},{"d":20,"t":"Package manager (pip)","tool":"cs","note":"Installing packages. In JupyterLite use %pip install; for the full thing, use a Codespace."},{"d":21,"t":"Classes and objects","tool":"jup","note":"Make your own types with class: the base of bigger programs and simulations."},{"d":22,"t":"Web scraping","tool":"cs","note":"Pull data from websites with requests and BeautifulSoup. Needs a Codespace; the browser blocks it in JupyterLite."},{"d":23,"t":"Virtual environments","tool":"cs","note":"Keep each project's packages separate. Do this in a Codespace terminal."},{"d":24,"t":"Statistics with NumPy","tool":"jup","note":"Mean, median, standard deviation and arrays: very useful for physics labs."},{"d":25,"t":"Pandas","tool":"jup","note":"Tables of data: load a CSV, filter rows and sum columns."},{"d":26,"t":"Python for the web (Flask)","tool":"cs","note":"Build a small website with Python. Run it in a Codespace."},{"d":27,"t":"Python with MongoDB","tool":"cs","note":"Optional: store data in a database. Needs a free MongoDB Atlas account."},{"d":28,"t":"What an API is","tool":null,"note":"Reading only: how programs talk to each other over the internet."},{"d":29,"t":"Building an API","tool":"cs","note":"Make your own API with Flask in a Codespace."},{"d":30,"t":"Conclusions","tool":null,"note":"Look back on what you've learned and plan what's next."}];
+const REPOS=[["Asabeneh/30-Days-Of-Python","Extra daily Python exercises when Unit 1 feels too easy","1–3"],["exercism/python","The Exercism Python track (the exercises live on exercism.org)","2–3"],["rougier/numpy-100","100 NumPy exercises. Do the first 20.","3"],["jakevdp/PythonDataScienceHandbook","Free book: the NumPy and matplotlib chapters","3, 9–10"],["TheAlgorithms/Python","How other people write linear algebra and physics code","3, 11"],["Asabeneh/30-Days-Of-JavaScript","JS basics in daily chunks","4–5"],["wesbos/JavaScript30","30 small vanilla JS projects. Try the drawing ones.","5"],["getify/You-Dont-Know-JS","Free books on how JS really works. Read \"Get Started\".","4"],["Asabeneh/30-Days-Of-HTML","HTML refresher","6"],["thomaspark/flexboxfroggy","Flexbox Froggy (open source)","6"],["thomaspark/gridgarden","Grid Garden (open source)","6"],["liriliri/eruda","Console and inspector for your tablet","6–7"],["mdn/content","Source of MDN, the HTML/CSS/JS reference","4–7"],["pcottle/learnGitBranching","Visual git branching game","8"],["firstcontributions/first-contributions","Your first pull request to someone else's repo","8"],["practical-tutorials/project-based-learning","Project ideas for after the path","12+"]];
 
 const UCOL=["#7cc4f5","#f7df4f","#f39a7c","#c9a6ff","#6fe0ee","#fce42a"];
 const ICON=["⭐","📘","🧠","🔧","🎤","🏆","💡","🧪","🛠️","📈"];
@@ -751,19 +443,20 @@ const FIG={
  braces:'<svg viewBox="0 0 100 100"><path d="M38 12c-12 0-12 8-12 18s-4 18-12 20c8 2 12 10 12 20s0 18 12 18M62 12c12 0 12 8 12 18s4 18 12 20c-8 2-12 10-12 20s0 18-12 18" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/></svg>',
  boxes:'<svg viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width="7"><rect x="10" y="12" width="80" height="20" rx="5"/><rect x="10" y="42" width="36" height="46" rx="5"/><rect x="54" y="42" width="36" height="20" rx="5"/><rect x="54" y="68" width="36" height="20" rx="5"/></svg>',
  branch:'<svg viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width="7"><path d="M28 14v72M28 60c0-20 44-14 44-34"/><circle cx="28" cy="14" r="9" fill="#111"/><circle cx="28" cy="86" r="9" fill="#111"/><circle cx="72" cy="22" r="9" fill="#111"/></svg>',
+ atom:'<svg viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width="6"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/><circle cx="50" cy="50" r="7" fill="#111"/></svg>',
  robot:'<svg viewBox="0 0 100 100"><rect x="18" y="30" width="64" height="52" rx="14" fill="#111"/><circle cx="38" cy="54" r="8" fill="#fff"/><circle cx="62" cy="54" r="8" fill="#fff"/><path d="M50 30V14" stroke="#111" stroke-width="6"/><circle cx="50" cy="12" r="6" fill="#111"/></svg>',
  scanner:'<svg viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width="6"><path d="M22 18l60 8-6 62-58-8z"/><circle cx="22" cy="18" r="7" fill="#111"/><circle cx="82" cy="26" r="7" fill="#111"/><circle cx="76" cy="88" r="7" fill="#111"/><circle cx="18" cy="80" r="7" fill="#111"/></svg>'};
 
-const WEEKS=[];PHASES.forEach((p,pi)=>p.weeks.forEach((w,wi)=>{w.phase=pi;w.tasks=w.tasks.map((t,ti)=>({id:`p${pi}w${wi}t${ti}`,text:t[0],mins:t[1],weak:t[2]}));WEEKS.push(w)}));
-WEEKS.forEach((w,i)=>w.tasks.forEach(t=>{t.week=i;t.phase=w.phase}));
-const ALL=WEEKS.flatMap(w=>w.tasks);ALL.forEach((t,i)=>{t.n=i;t.L=LESSONS[i]});
+const ALL=[];UNITS.forEach((u,ui)=>u.lessons.forEach(l=>ALL.push({id:l.id,text:l.t,mins:l.m,weak:l.w,phase:ui,L:l,n:ALL.length})));
+const ULES=ui=>ALL.filter(t=>t.phase===ui);
 
 /* state */
 const KEY="syed-roadmap-v1";
-const DEF={done:{},check:{},start:"2026-11-28",pFrom:"2026-12-07",pTo:"2026-12-18",log:"",chat:[],v2:1};
+const DEF={done:{},check:{},bonus:{},start:"2026-11-30",pFrom:"2026-12-07",pTo:"2026-12-18",days:[1,3,6],log:"",chat:[],v:3};
 let S=load();
-function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}const o=Object.assign({},DEF,r||{});
-  if(!r||!r.v2){o.start=DEF.start;o.pFrom=DEF.pFrom;o.pTo=DEF.pTo;o.v2=1;delete o.exam}return o}
+function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!r||r.v!==3)return Object.assign({},DEF,{done:{},check:{},bonus:{},chat:[],log:(r&&r.log)||""}); /* new curriculum: fresh start */
+  return Object.assign({},DEF,r)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* dates */
@@ -774,12 +467,13 @@ const fmt=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const inPause=d=>S.pFrom&&S.pTo&&d>=d0(S.pFrom)&&d<=d0(S.pTo);
-function effDays(upTo){let n=0;for(let d=d0(S.start);d<=upTo;d=addD(d,1))if(!inPause(d))n++;return n}
-function curWeek(){const t=today();if(t<d0(S.start))return -1;return Math.floor((effDays(t)-1)/7)}
-function dateOfEff(k){let d=d0(S.start),n=0;for(let i=0;i<2000;i++){if(!inPause(d)){if(n===k)return d;n++}d=addD(d,1)}return d}
-const weekStart=i=>dateOfEff(i*7),weekEnd=i=>dateOfEff(i*7+6);
-/* each lesson gets a planned day inside its week, skipping Fridays */
-function plannedDate(t){const w=WEEKS[t.week],j=w.tasks.indexOf(t),ds=[...Array(7)].map((_,i)=>dateOfEff(t.week*7+i)).filter(d=>d.getDay()!==5);return ds[Math.min(ds.length-1,Math.floor(j*ds.length/w.tasks.length))]}
+const isStudy=d=>S.days.includes(d.getDay())&&!inPause(d);
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let _sd=null;function studyDates(){if(_sd)return _sd;const out=[];let d=d0(S.start);for(let i=0;out.length<ALL.length&&i<4000;i++){if(isStudy(d))out.push(d);d=addD(d,1)}return _sd=out}
+const resetSchedule=()=>{_sd=null};
+/* lesson n is planned for the n-th study day */
+const plannedDate=t=>studyDates()[Math.min(t.n,studyDates().length-1)];
+const plannedCount=()=>studyDates().filter(d=>d<=today()).length;
 function dueText(t){const d=plannedDate(t),n=Math.round((d-today())/DAY);return n<0?`<span style="color:var(--bad)">Overdue since ${fmt(d)}</span>`:n===0?"Due today":n===1?"Due tomorrow":`Planned for ${d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}`}
 
 /* progress */
@@ -787,17 +481,16 @@ const isDone=t=>!!S.done[t.id];
 const pct=a=>a.length?Math.round(a.filter(isDone).length/a.length*100):0;
 const nextLesson=()=>ALL.find(t=>!isDone(t));
 const isUnlocked=t=>t.n===0||isDone(ALL[t.n-1])||isDone(t);
-function plannedFrac(){const cw=curWeek();if(cw<0)return 0;const dIn=(effDays(today())-1)-cw*7;let n=0;
-  WEEKS.forEach((w,i)=>{if(i<cw)n+=w.tasks.length;else if(i===cw)n+=w.tasks.length*Math.min(1,(dIn+1)/7)});return Math.min(1,n/ALL.length)}
-function activeDays(){const d=new Set(Object.values(S.done).filter(v=>typeof v==="string"));Object.keys(S.check||{}).forEach(k=>d.add(k));return d}
-const isFreeze=d=>d.getDay()===5||inPause(d);
+const plannedFrac=()=>Math.min(1,plannedCount()/ALL.length);
+function activeDays(){const d=new Set([...Object.values(S.done),...Object.values(S.bonus||{})].filter(v=>typeof v==="string"));Object.keys(S.check||{}).forEach(k=>d.add(k));return d}
+const isFreeze=d=>!S.days.includes(d.getDay())||inPause(d);
 function streak(){const days=activeDays();let s=0,d=today();if(!days.has(iso(d)))d=addD(d,-1);
   for(let i=0;i<500;i++){if(days.has(iso(d)))s++;else if(!isFreeze(d))break;d=addD(d,-1)}
   const sorted=[...days].sort();let best=0,run=0,prev=null;
   sorted.forEach(x=>{const t=d0(x);let ok=!!prev;if(prev){for(let g=addD(prev,1);g<t;g=addD(g,1))if(!isFreeze(g)){ok=false;break}}run=ok?run+1:1;best=Math.max(best,run);prev=t});
   return {s,best:Math.max(best,s)}}
 const doneToday=()=>activeDays().has(iso(today()));
-function xpByDay(){const m={};ALL.forEach(t=>{const v=S.done[t.id];if(typeof v==="string")m[v]=(m[v]||0)+t.mins});return m}
+function xpByDay(){const m={};ALL.forEach(t=>{const v=S.done[t.id];if(typeof v==="string")m[v]=(m[v]||0)+t.mins});Object.entries(S.bonus||{}).forEach(([k,v])=>{if(typeof v==="string")m[v]=(m[v]||0)+(k.startsWith("d")?30:15)});return m}
 const xpTotal=()=>Object.values(xpByDay()).reduce((a,b)=>a+b,0);
 const mondayOf=d=>addD(d,-((d.getDay()+6)%7));
 function xpWeeks(){const m={};Object.entries(xpByDay()).forEach(([k,v])=>{const w=iso(mondayOf(d0(k)));m[w]=(m[w]||0)+v});return m}
@@ -819,7 +512,7 @@ function renderToday(){
   else if(!q){cls="safe";face="happy jump";title="Path complete!";body="All 48 lessons done. You built this."}
   else if(done){cls="safe";face="happy";title=`Streak safe 🔥 ${st}`;body="Today's done. Another lesson only adds XP."}
   else if(t<d0(S.start)){cls="calm";face="";title=`The path starts ${fmt(d0(S.start))}`;body="Want a head start? Lesson 1 is open."}
-  else if(t.getDay()===5){cls="calm";face="";title="Friday: rest day";body="Your streak is safe today. A lesson still earns XP."}
+  else if(!isStudy(t)){cls="calm";face="";title=`${t.toLocaleDateString(undefined,{weekday:"long"})}: rest day`;body="No lesson planned today, and your streak is safe. Doing one anyway still earns XP."}
   else{cls="risk";face="mad";title=st>0?`Your ${st}-day streak is at risk!`:"Start your streak today";body=`${NAGS[Math.floor(t/DAY)%NAGS.length]} <span class="clock">${untilMidnight()}</span> left.`}
   if(q&&!inPause(t))btn=`<div style="background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px"><div class="ev" style="margin:0 0 2px">Unit ${q.phase+1} · Lesson ${q.n+1} · ${dueText(q)}</div><b>${esc(q.text)}</b><div class="ev">⏱ ${q.mins} min · +${q.mins} XP</div></div><button class="big ${done?"green":""}" id="startBtn">${done?"Keep going":"Start lesson"}</button>`;
   el.className="card today "+cls;
@@ -833,28 +526,29 @@ function renderGoal(){
   $("#dots").innerHTML=[...Array(7)].map((_,i)=>{const d=addD(mon,i),hit=days.has(iso(d)),fr=!hit&&isFreeze(d)&&d<=today();return `<span class="${hit?"hit":fr?"frz":""} ${iso(d)===iso(today())?"now":""}" style="animation-delay:${i*.06}s" title="${fmt(d)}">${hit?"✓":fr?"❄":L[i]}</span>`}).join("");
 }
 function renderUnitCard(){
-  const q=nextLesson()||ALL[ALL.length-1],p=PHASES[q.phase],pt=p.weeks.flatMap(w=>w.tasks);
-  $("#unitCard").innerHTML=`<h3>Unit ${q.phase+1}: ${esc(p.name)}</h3><div class="bar" style="margin:10px 0 6px"><i style="width:${pct(pt)}%;background:${UCOL[q.phase]}"></i></div><div class="lvl">${pt.filter(isDone).length}/${pt.length} lessons · ${pct(ALL)}% of the whole path</div>`;
+  const q=nextLesson()||ALL[ALL.length-1],u=UNITS[q.phase],pt=ULES(q.phase);
+  $("#unitCard").innerHTML=`<h3>Unit ${q.phase+1}: ${esc(u.name)}</h3>${u.src?`<div class="ev" style="margin:0">${esc(u.src)}</div>`:""}<div class="bar" style="margin:10px 0 6px"><i style="width:${pct(pt)}%;background:${UCOL[q.phase]}"></i></div><div class="lvl">${pt.filter(isDone).length}/${pt.length} lessons · ${pct(ALL)}% of the whole path · ${S.days.length} lessons a week</div>`;
 }
 function renderPath(){
-  const box=$("#path");box.innerHTML="";const cur=nextLesson();const X=[0,56,88,56,0,-56,-88,-56];let k=0;
-  PHASES.forEach((p,pi)=>{
-    const pt=p.weeks.flatMap(w=>w.tasks),locked=!isUnlocked(pt[0]);
-    const u=document.createElement("div");u.className="unit"+(locked?" locked":"");u.style.setProperty("--uc",UCOL[pi]);
-    u.innerHTML=`<div style="position:relative;z-index:1"><small>Unit ${pi+1}</small><span>${esc(p.name)}</span></div>${FIG[p.fig].replace("<svg",'<svg class="fig"')}<em>${pct(pt)}%</em>`;box.appendChild(u);
-    p.weeks.forEach((w,wiLocal)=>{
-      const wi=WEEKS.indexOf(w),ws=weekStart(wi),we=weekEnd(wi),pz=S.pFrom&&d0(S.pFrom)>ws&&d0(S.pFrom)<=we;
-      const lab=document.createElement("div");lab.className="wklabel";lab.textContent=`Week ${wi+1} · ${fmt(ws)} – ${fmt(we)}${pz?" · ❄ exam pause":""}`;box.appendChild(lab);
-      const path=document.createElement("div");path.className="path";
-      if(wiLocal===0){const d=document.createElement("div");d.className="deco";d.style.cssText=`${pi%2?"left":"right"}:2%;top:40px;color:${UCOL[pi]}`;d.innerHTML=FIG[p.fig].replace(/#111/g,UCOL[pi]);path.appendChild(d)}
-      w.tasks.forEach((t,j)=>{const b=document.createElement("button");const st=isDone(t)?"done":isUnlocked(t)?"open":"locked";
-        b.className="node "+st+(cur&&cur.id===t.id?" current":"");b.style.setProperty("--uc",UCOL[pi]);b.style.setProperty("--x",X[k++%8]+"px");b.style.setProperty("--d",(j*.07)+"s");
-        b.innerHTML=(st==="done"?"✓":st==="locked"?"🔒":ICON[t.n%ICON.length])+(cur&&cur.id===t.id?`<span class="tip">${doneToday()||today()<d0(S.start)?"NEXT":"START"}</span>`:"");
-        b.setAttribute("aria-label",`Lesson ${t.n+1}: ${t.text}, ${st}`);
-        b.onclick=()=>{if(st==="locked"){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(`🔒 Finish lesson ${t.n} first`);return}startLesson(t)};
-        path.appendChild(b)});
-      box.appendChild(path);
-    });
+  const box=$("#path");box.innerHTML="";const cur=nextLesson();const X=[0,56,88,56,0,-56,-88,-56];let k=0,lastWeek="",prevDate=null;
+  UNITS.forEach((u,pi)=>{
+    const pt=ULES(pi),locked=!isUnlocked(pt[0]);
+    const el=document.createElement("div");el.className="unit"+(locked?" locked":"");el.style.setProperty("--uc",UCOL[pi]);
+    el.innerHTML=`<div style="position:relative;z-index:1"><small>Unit ${pi+1}${u.src?" · "+esc(u.src):""}</small><span>${esc(u.name)}</span></div>${FIG[u.fig].replace("<svg",'<svg class="fig"')}<em>${pct(pt)}%</em>`;box.appendChild(el);
+    let path=null,first=true;lastWeek="";
+    pt.forEach((t,j)=>{
+      const pd=plannedDate(t),wk=iso(mondayOf(pd));
+      if(prevDate&&S.pFrom&&prevDate<d0(S.pFrom)&&pd>d0(S.pTo)){const lab=document.createElement("div");lab.className="wklabel";lab.textContent=`❄ Exam pause · ${fmt(d0(S.pFrom))} – ${fmt(d0(S.pTo))}`;box.appendChild(lab);lastWeek=""}
+      prevDate=pd;
+      if(wk!==lastWeek){lastWeek=wk;const lab=document.createElement("div");lab.className="wklabel";lab.textContent=`Week of ${fmt(d0(wk))}`;box.appendChild(lab);
+        path=document.createElement("div");path.className="path";box.appendChild(path);
+        if(first){const d=document.createElement("div");d.className="deco";d.style.cssText=`${pi%2?"left":"right"}:2%;top:40px`;d.innerHTML=FIG[u.fig].replace(/#111/g,UCOL[pi]);path.appendChild(d);first=false}}
+      const b=document.createElement("button");const st=isDone(t)?"done":isUnlocked(t)?"open":"locked";
+      b.className="node "+st+(cur&&cur.id===t.id?" current":"");b.style.setProperty("--uc",UCOL[pi]);b.style.setProperty("--x",X[k++%8]+"px");b.style.setProperty("--d",(j%6*.07)+"s");
+      b.innerHTML=(st==="done"?"✓":st==="locked"?"🔒":ICON[t.n%ICON.length])+(cur&&cur.id===t.id?`<span class="tip">${doneToday()||today()<d0(S.start)||!isStudy(today())?"NEXT":"START"}</span>`:"");
+      b.setAttribute("aria-label",`Lesson ${t.n+1}: ${t.text}, ${st}`);b.title=`${t.text} · ${fmt(pd)}`;
+      b.onclick=()=>{if(st==="locked"){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(`🔒 Finish lesson ${t.n} first`);return}startLesson(t)};
+      path.appendChild(b)});
   });
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -40px 0px"});
   document.querySelectorAll(".node").forEach(n=>io.observe(n));
@@ -875,16 +569,17 @@ function renderStep(){
   const {t,step}=LV,L=t.L,s=STEPS[step],b=$("#lvBody");
   $("#lvBar").style.width=(step/4*100)+"%";$("#lvXp").textContent=LV.review?"Review":`+${t.mins} XP`;
   const tool=L.tool&&TOOLS[L.tool]?`<a class="toolbtn" href="${TOOLS[L.tool][1]}" target="_blank" rel="noopener">↗ Open ${esc(TOOLS[L.tool][0])}</a>`:"";
+  const read=L.day?`<a class="toolbtn" style="color:var(--accent);border-color:#5a5320;background:rgba(252,228,42,.07)" href="${PY_REPO+PY_DAYS[L.day]}" target="_blank" rel="noopener">📖 Read Day ${L.day} on GitHub</a>`:"";
   b.parentElement.scrollTop=0;
   if(s==="learn"){
     b.innerHTML=`<div class="lv-kicker">Unit ${t.phase+1} · Lesson ${t.n+1} of ${ALL.length}</div><h2>${esc(t.text)}</h2>
       <div class="speech">${pix("",72)}<div class="bubble">${esc(L.learn)}</div></div>
-      ${L.code?`<pre class="code">${esc(L.code)}</pre>`:""}${tool?`<p>${tool}</p>`:""}`;
+      ${L.code?`<pre class="code">${esc(L.code)}</pre>`:""}${L.part?`<p class="ev">📖 ${esc(L.part)}</p>`:""}<p class="controls">${read}${tool}</p>`;
     setFoot("","<span class='ev'>Read it, then try it yourself.</span>","Continue","");
   } else if(s==="do"){
-    b.innerHTML=`<div class="lv-kicker">Your turn · about ${t.mins} min</div><h2>Do these on your tablet</h2>${tool?`<p>${tool}</p>`:""}
+    b.innerHTML=`<div class="lv-kicker">Your turn · about ${t.mins} min</div><h2>Do these on your tablet</h2><p class="controls">${read}${tool}</p>
       <ul class="steps">${L.steps.map((x,i)=>`<li><button data-i="${i}" aria-pressed="${LV.ticks.has(i)}"><b>✓</b><span>${esc(x)}</span></button></li>`).join("")}</ul>
-      <p class="ev">Tap each step when it's done. No copy-pasting, so it stays yours.</p>`;
+      ${L.bonus?`<p class="ev">⭐ Bonus (optional, on the More Python page): ${esc(L.bonus)}</p>`:""}<p class="ev">Tap each step when it's done. No copy-pasting, so it stays yours.</p>`;
     b.querySelectorAll(".steps button").forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;LV.ticks.has(i)?LV.ticks.delete(i):LV.ticks.add(i);btn.setAttribute("aria-pressed",LV.ticks.has(i));upd()});
     const upd=()=>{const all=LV.ticks.size===L.steps.length;setFoot("",`<span class="ev">${LV.ticks.size}/${L.steps.length} steps done</span>`,"Continue","",!all)};upd();
   } else if(s==="check"){
@@ -931,8 +626,8 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
 function renderProg(){
   const done=pct(ALL),plan=Math.round(plannedFrac()*100);
   $("#sDone").textContent=done+"%";$("#sDoneBar").style.width=done+"%";$("#sPlanMark").style.left=plan+"%";
-  const gap=done-plan;$("#sStatus").textContent=inPause(today())?"Paused: schedule frozen":curWeek()<0?"Not started yet":gap>=5?`Ahead by ${gap}%`:gap>=-5?"On track":gap>=-15?`Behind by ${-gap}%. Catch up at the weekend.`:`Behind by ${-gap}%. Move the start date in Settings; that's allowed.`;
-  const st=streak();$("#sStreak").textContent=st.s;$("#sBest").textContent=`Best: ${st.best} · ❄ Fridays and the pause are freezes`;
+  const gap=done-plan;$("#sStatus").textContent=inPause(today())?"Paused: schedule frozen":today()<d0(S.start)?"Not started yet":gap>=5?`Ahead by ${gap}%`:gap>=-5?"On track":gap>=-15?`Behind by ${-gap}%. Catch up at the weekend.`:`Behind by ${-gap}%. Move the start date in Settings; that's allowed.`;
+  const st=streak();$("#sStreak").textContent=st.s;$("#sBest").textContent=`Best: ${st.best} · ❄ Rest days and the pause are freezes`;
   $("#cStreak").textContent="🔥 "+st.s;$("#cStreak").className=doneToday()?"":"cold";
   const fixed=WEAK.filter(w=>weakPct(w.id)===100).length;$("#sWeak").textContent=`${fixed}/${WEAK.length}`;
   const low=[...WEAK].sort((a,b)=>weakPct(a.id)-weakPct(b.id))[0];$("#sNext").textContent=`Weakest: ${low.id} ${low.t} (${weakPct(low.id)}%)`;
@@ -942,10 +637,11 @@ function renderProg(){
   const past=Object.entries(w).filter(([k])=>k!==thisW).map(([,v])=>v);const best=past.length?Math.max(...past):0;
   const rows=[["🥇 Your best week",best],["You, this week",w[thisW]||0],["You, last week",w[lastW]||0]].sort((a,b)=>b[1]-a[1]);
   $("#league").innerHTML=rows.map(([n,v])=>`<li class="${n.startsWith("You, this")?"me":""}"><span>${n}</span><span>${v} XP</span></li>`).join("");
-  const ch=$("#chart");ch.innerHTML="";const cw=curWeek(),dIn=cw<0?0:(effDays(today())-1)-cw*7;
-  WEEKS.forEach((wk,i)=>{const planned=i<cw?100:i===cw?Math.round(Math.min(1,(dIn+1)/7)*100):0,actual=pct(wk.tasks);
-    const c=document.createElement("div");c.className="col";c.title=`Week ${i+1}: planned ${planned}%, done ${actual}%`;
-    c.innerHTML=`<div class="stack"><div class="pl" style="height:${planned}%"></div><div class="ac" style="height:${actual}%"></div></div><small>W${i+1}</small>`;ch.appendChild(c)});
+  const ch=$("#chart");ch.innerHTML="";const groups=[];
+  ALL.forEach(t=>{const k=iso(mondayOf(plannedDate(t)));let g=groups[groups.length-1];if(!g||g.k!==k){g={k,ts:[]};groups.push(g)}g.ts.push(t)});
+  groups.forEach((g,i)=>{const planned=Math.round(g.ts.filter(t=>plannedDate(t)<=today()).length/g.ts.length*100),actual=pct(g.ts);
+    const c=document.createElement("div");c.className="col";c.title=`Week of ${fmt(d0(g.k))}: planned ${planned}%, done ${actual}%`;
+    c.innerHTML=`<div class="stack"><div class="pl" style="height:${planned}%"></div><div class="ac" style="height:${actual}%"></div></div><small>${i%2?"":fmt(d0(g.k)).replace(" ","&nbsp;")}</small>`;ch.appendChild(c)});
   const box=$("#weakList");box.innerHTML="";
   WEAK.forEach(wk=>{const p=weakPct(wk.id),n=ALL.filter(t=>t.weak.includes(wk.id));const lv=p===100?"Fixed":p>=60?"Getting strong":p>=25?"Improving":"Still weak";
     const c=document.createElement("div");c.className="card";
@@ -961,7 +657,7 @@ let wT;function pushWidget(){clearTimeout(wT);wT=setTimeout(()=>{try{
   ALL.forEach(t=>{if(S.done[t.id]===t0)rows.push({t:t.text,n:t.n+1,m:t.mins,u:t.phase+1,d:iso(plannedDate(t)),done:true,on:t0})});
   ALL.filter(t=>!isDone(t)).slice(0,8).forEach(t=>rows.push({t:t.text,n:t.n+1,m:t.mins,u:t.phase+1,d:iso(plannedDate(t)),done:false}));
   C.nativePromise("WidgetBridge","update",{data:JSON.stringify({streak:st.s,best:st.best,last:days.sort().pop()||"",xp:xpTotal(),level:Math.floor(xpTotal()/300)+1,
-    pct:pct(ALL),done:ALL.filter(isDone).length,pFrom:S.pFrom||"",pTo:S.pTo||"",start:S.start,active:days.filter(x=>x>=from),rows})}).catch(()=>{})}catch(e){}},300)}
+    pct:pct(ALL),done:ALL.filter(isDone).length,total:ALL.length,pFrom:S.pFrom||"",pTo:S.pTo||"",start:S.start,days:S.days,active:days.filter(x=>x>=from),rows})}).catch(()=>{})}catch(e){}},300)}
 /* the widget's play button opens the app straight into the next lesson */
 function checkWidgetStart(){const C=native();if(!C)return;C.nativePromise("WidgetBridge","consumeStart",{}).then(r=>{if(r&&r.start&&!LV){const q=nextLesson();if(q){show("learn");startLesson(q)}}}).catch(()=>{})}
 
@@ -974,14 +670,14 @@ function context(){const q=nextLesson(),st=streak(),done=ALL.filter(isDone).leng
   const last=ALL.filter(isDone).sort((a,b)=>(S.done[b.id]>S.done[a.id]?1:-1))[0];
   return `CONTEXT (from Syed's DailyDally app)
 Today: ${iso(today())} (${today().toLocaleDateString("en-GB",{weekday:"long"})}). Syed is a Year 11 student in Lahore with ONLY a Huawei MatePad tablet and stylus (no laptop); he codes in the browser (JupyterLite, CodePen, Python Tutor, GitHub Codespaces).
-Path start: ${S.start}. Exam pause: ${S.pFrom} to ${S.pTo}. Fridays are rest days.
+Path start: ${S.start}. Study days: ${S.days.map(d=>DAYN[d]).join(", ")} (other days are rest days). Exam pause: ${S.pFrom} to ${S.pTo}. Unit 1 follows the 30 Days of Python course (github.com/Asabeneh/30-Days-Of-Python), days 1–15; days 16–30 are optional extras.
 Lessons done: ${done}/${ALL.length}. Planned by today: ${Math.round(plannedFrac()*100)}%. Streak: ${st.s} (best ${st.best}). Done today: ${doneToday()?"yes":"no"}.
 Last completed lesson: ${last?last.text:"none yet"}.
 Next lessons in order:
 ${upcoming||"none, path complete"}
 Weak points (% fixed): ${WEAK.map(w=>`${w.id} ${w.t}: ${weakPct(w.id)}%`).join("; ")}.
-Time budget: weekdays ~45 min, Saturday 90, Sunday 30, Friday rest.`}
-const SYS=`You are Syed's AI study planner inside his DailyDally app. Be direct, concrete and a bit pushy like a coach, never insulting. Respect lesson order, the exam pause, Fridays off, his time budget, and that he has only a tablet. When quizzing, ask one question at a time. Never write full lesson solutions; give hints. Under 200 words, plain text.`;
+He said the first version moved too fast, so keep the pace gentle: one lesson per study day, 25–40 minutes.`}
+const SYS=`You are Syed's AI study planner inside his DailyDally app. Be direct, concrete and a bit pushy like a coach, never insulting. Respect lesson order, the exam pause, his study days, a gentle pace, and that he has only a tablet. When quizzing, ask one question at a time. Never write full lesson solutions; give hints. Under 200 words, plain text.`;
 function renderChat(){const c=$("#chat");c.innerHTML="";
   if(!S.chat.length){const m=document.createElement("div");m.className="msg ai";m.textContent="Hi Syed! I can see your whole path. Plan the week, quick quiz, or fit lessons around school?";c.appendChild(m)}
   S.chat.forEach(x=>{const m=document.createElement("div");m.className="msg "+(x.role==="user"?"me":"ai");m.textContent=x.content;c.appendChild(m)});c.scrollTop=c.scrollHeight}
@@ -996,7 +692,20 @@ $("#send").onclick=()=>{const v=$("#ask").value;$("#ask").value="";ask(v)};
 $("#ask").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#send").click()}});
 document.querySelectorAll(".suggest button").forEach(b=>b.onclick=()=>ask(b.dataset.q));
 $("#clearChat").onclick=()=>{S.chat=[];save();renderChat()};
-$("#copyCtx").onclick=async()=>{const txt=`${SYS}\n\n${context()}\n\nPlan my week.`;try{await navigator.clipboard.writeText(txt);toast("Copied. Paste it into Claude")}catch(e){prompt("Copy this:",txt)}};
+function openShare(ask,title,hint){$("#shTitle").textContent=title||"Send to Claude";$("#shHint").textContent=hint||"This is your progress plus your question. Send it to the Claude app, or copy it and paste it into a chat.";
+  $("#shText").value=ask;const d=$("#share");if(!d.open)d.showModal()}
+async function copyText(txt){const C=native();
+  if(C){try{await C.nativePromise("WidgetBridge","copy",{text:txt});return true}catch(e){}}
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  try{const ta=$("#shText");ta.removeAttribute("readonly");ta.focus();ta.select();const ok=document.execCommand("copy");ta.setAttribute("readonly","");return ok}catch(e){return false}}
+async function shareText(txt){const C=native();
+  if(C){try{await C.nativePromise("WidgetBridge","share",{text:txt,title:"Send to Claude"});return true}catch(e){}}
+  if(navigator.share){try{await navigator.share({text:txt});return true}catch(e){}}
+  return false}
+$("#shClose").onclick=()=>$("#share").close();
+$("#shCopy").onclick=async()=>toast(await copyText($("#shText").value)?"Copied. Paste it into Claude":"Copy blocked: long-press the text, then Select all → Copy");
+$("#shSend").onclick=async()=>{if(!(await shareText($("#shText").value))){toast(await copyText($("#shText").value)?"Copied. Paste it into Claude":"Long-press the text to copy it")}};
+document.querySelectorAll("#offAsk button").forEach(b=>b.onclick=()=>openShare(`${SYS}\n\n${context()}\n\nSyed asks: ${b.dataset.q}`));
 getSample().then(s=>{$("#planOn").hidden=!s;$("#planOff").hidden=!!s;if(s)renderChat()});
 
 /* ---------- JOURNAL ---------- */
@@ -1044,22 +753,47 @@ $("#newPage").onclick=newPage;$("#jTitle").oninput=scheduleSave;
 $("#delPage").onclick=async()=>{if(!J.page||!confirmTwice("#delPage","Tap again to delete"))return;await DB.del(J.page.id);const all=(await DB.all()).sort((a,b)=>b.created-a.created);all.length?loadPage(all[0]):newPage()};
 (async()=>{setPalm(J.palm);await DB.open();const all=(await DB.all()).sort((a,b)=>b.created-a.created);all.length?loadPage(all[0]):newPage()})();
 
+/* ---------- MORE PYTHON ---------- */
+function renderMorePy(){
+  const box=$("#mpBody"),u1=ULES(0),essDone=u1.every(isDone),B=S.bonus||(S.bonus={});
+  const days=MORE.map(m=>{const id="d"+m.d,dn=!!B[id],tool=m.tool&&TOOLS[m.tool];
+    return `<div class="card mp ${dn?"done":""}"><h3><small>DAY ${m.d}</small>${esc(m.t)}</h3><p class="ev" style="margin:0">${esc(m.note)}</p>
+      <div class="links"><a href="${PY_REPO+PY_DAYS[m.d]}" target="_blank" rel="noopener">📖 Read Day ${m.d}</a>${tool?`<a href="${tool[1]}" target="_blank" rel="noopener">↗ ${esc(tool[0].split(" (")[0])}</a>`:""}</div>
+      <button class="btn ${dn?"":"pri"}" data-b="${id}" ${essDone||dn?"":"disabled"}>${dn?"✓ Done":"Mark done · +30 XP"}</button></div>`}).join("");
+  const extras=u1.filter(t=>t.L.bonus).map(t=>{const id="x"+t.id,dn=!!B[id],open=isDone(t);
+    return `<div class="card mp ${dn?"done":""}"><h3><small>DAY ${t.L.day||"·"}</small>${esc((x=>x[0].toUpperCase()+x.slice(1))(t.text.replace(/^Day \d+(, part \d+)?: /,"")))}</h3><p class="ev" style="margin:0">${esc(t.L.bonus)}</p>
+      <div class="links">${t.L.day?`<a href="${PY_REPO+PY_DAYS[t.L.day]}" target="_blank" rel="noopener">📖 Exercises, Day ${t.L.day}</a>`:""}</div>
+      <button class="btn ${dn?"":"pri"}" data-b="${id}" ${open||dn?"":"disabled"}>${dn?"✓ Done":open?"Mark done · +15 XP":"🔒 Finish the lesson first"}</button></div>`}).join("");
+  const exDone=!!B.xexer;
+  box.innerHTML=`<h2 style="margin-top:6px">Extra challenges from the essentials</h2><p class="ev">The Level 2 and 3 exercises from each day. Each one opens when you finish its lesson on the main path.</p><div class="mp-grid">${extras}
+    <div class="card mp ${exDone?"done":""}"><h3><small>PRACTICE</small>Exercism Python track</h3><p class="ev" style="margin:0">Small exercises with automatic tests, in the browser. Do three and read one community solution each time.</p><div class="links"><a href="https://exercism.org/tracks/python" target="_blank" rel="noopener">↗ Exercism</a></div><button class="btn ${exDone?"":"pri"}" data-b="xexer">${exDone?"✓ Done":"Mark done · +15 XP"}</button></div></div>
+    <h2>Days 16–30</h2>
+    ${essDone?"":`<div class="card lockbar" style="margin-bottom:12px">${pix("",56)}<div><b>Opens after Python essentials</b><p class="ev" style="margin:0">Finish Unit 1 on the main path first (${u1.filter(isDone).length}/${u1.length} done). You can still read ahead.</p></div></div>`}
+    <div class="mp-grid">${days}</div>`;
+  box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const id=b.dataset.b;if(B[id])delete B[id];else{B[id]=iso(today());toast(`+${id.startsWith("d")?30:15} XP · bonus done`);confetti()}save();renderAll()});
+}
+
 /* ---------- MORE ---------- */
 $("#repoTable").insertAdjacentHTML("beforeend",REPOS.map(([r,u,w])=>`<tr><td><a href="https://github.com/${r}" target="_blank" rel="noopener"><b>${r.split("/")[1]}</b></a><br><small style="color:var(--mute)">${r}</small></td><td>${u}</td><td>${w}</td></tr>`).join(""));
 document.querySelectorAll(".subtabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".subtabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("[data-sub]").forEach(s=>s.hidden=s.dataset.sub!==b.dataset.s)});
-[["#startDate","start"],["#pFrom","pFrom"],["#pTo","pTo"]].forEach(([s,k])=>{$(s).value=S[k]||"";$(s).onchange=e=>{S[k]=e.target.value;save();renderAll()}});
+[["#startDate","start"],["#pFrom","pFrom"],["#pTo","pTo"]].forEach(([s,k])=>{$(s).value=S[k]||"";$(s).onchange=e=>{S[k]=e.target.value;resetSchedule();save();renderAll()}});
+function renderDays(){const order=[1,2,3,4,5,6,0];$("#dayPick").innerHTML=order.map(d=>`<button data-d="${d}" aria-pressed="${S.days.includes(d)}">${DAYN[d]}</button>`).join("");
+  $("#dayPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(S.days.includes(d)){if(S.days.length===1)return toast("Keep at least one study day");S.days=S.days.filter(x=>x!==d)}else S.days=[...S.days,d].sort();resetSchedule();save();renderAll()});
+  const last=plannedDate(ALL[ALL.length-1]);$("#paceInfo").textContent=`${S.days.length} lessons a week. At this pace you finish all ${ALL.length} lessons around ${last.toLocaleDateString(undefined,{month:"long",year:"numeric"})}.`;
+  document.querySelectorAll("[data-pace]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.pace===S.days.join(","));b.onclick=()=>{S.days=b.dataset.pace.split(",").map(Number);resetSchedule();save();renderAll()}})}
 $("#log").value=S.log||"";$("#log").oninput=e=>{S.log=e.target.value;save()};
 $("#exportBtn").onclick=async()=>{const name=`dailydally-progress-${iso(today())}.json`,data=JSON.stringify(S,null,1);let dl=null;
+  const C=native();if(C){try{await C.nativePromise("WidgetBridge","shareFile",{name,text:data});return}catch(e){toast("Couldn't open the share menu")}}
   try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads")}catch(e){}
   if(dl){try{await dl.save({filename:name,data:new Blob([data],{type:"application/json"})});toast("Backup saved")}catch(e){toast("Download cancelled")}return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;a.click();toast("Backup downloaded")};
-$("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.done!=="object")throw 0;S=Object.assign({},DEF,d,{v2:1});save();renderAll();toast("Progress restored")}catch(_){toast("That file isn't a DailyDally backup")}};r.readAsText(f);e.target.value=""};
-$("#resetBtn").onclick=()=>{if(!confirmTwice("#resetBtn","Tap again to reset"))return;S=Object.assign({},DEF,{done:{},check:{},chat:[]});save();renderAll();toast("Progress reset")};
+$("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.done!=="object")throw 0;S=Object.assign({},DEF,d,{v:3});resetSchedule();save();renderAll();toast("Progress restored")}catch(_){toast("That file isn't a DailyDally backup")}};r.readAsText(f);e.target.value=""};
+$("#resetBtn").onclick=()=>{if(!confirmTwice("#resetBtn","Tap again to reset"))return;S=Object.assign({},DEF,{done:{},check:{},bonus:{},chat:[]});resetSchedule();save();renderAll();toast("Progress reset")};
 
 /* tabs */
 function show(v){document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id===v));window.scrollTo({top:0})}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
-function renderAll(){renderToday();renderGoal();renderUnitCard();renderPath();renderProg();pushWidget()}
+function renderAll(){renderToday();renderGoal();renderUnitCard();renderPath();renderMorePy();renderProg();renderDays();pushWidget()}
 renderAll();
 setInterval(()=>{if(!LV)renderToday()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!LV)renderAll();checkWidgetStart()}});

@@ -29,6 +29,11 @@ jobs:
         run: python3 native/install.py
       - name: Copy web files into the app
         run: npx cap sync android
+      - name: Use the app's fixed signing key
+        # Same key every build, so each new APK installs over the old one.
+        run: |
+          mkdir -p ~/.android
+          cp native/debug.keystore ~/.android/debug.keystore
       - name: Build APK
         working-directory: android
         run: |

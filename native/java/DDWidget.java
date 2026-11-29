@@ -81,7 +81,7 @@ public final class DDWidget {
 
     private static final class Day {
         String today, tomorrow;
-        boolean friday, paused, done, empty;
+        boolean rest, paused, done, empty;
         int streak;
         String pTo;
     }
@@ -90,7 +90,7 @@ public final class DDWidget {
         Day s = new Day();
         Calendar cal = Calendar.getInstance();
         s.today = iso(cal);
-        s.friday = cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
+        s.rest = !isStudyDay(d, cal.get(Calendar.DAY_OF_WEEK) - 1);
         cal.add(Calendar.DAY_OF_MONTH, 1);
         s.tomorrow = iso(cal);
         String pFrom = d.optString("pFrom", "");
@@ -102,17 +102,25 @@ public final class DDWidget {
         return s;
     }
 
+    /** jsDay: 0 = Sunday … 6 = Saturday, the same numbering the app uses. */
+    private static boolean isStudyDay(JSONObject d, int jsDay) {
+        JSONArray days = d.optJSONArray("days");
+        if (days == null) return jsDay != 5;
+        for (int i = 0; i < days.length(); i++) if (days.optInt(i, -1) == jsDay) return true;
+        return false;
+    }
+
     private static String statusText(Day s) {
         if (s.empty) return "Open DailyDally to start";
         if (s.paused) return "💤 Paused for exams";
         if (s.done) return "✓ Streak safe today";
-        if (s.friday) return "❄ Rest day, streak frozen";
+        if (s.rest) return "❄ Rest day, streak safe";
         return "⚠ Streak at risk! Do a lesson";
     }
 
     private static int statusColor(Day s) {
         if (s.empty) return YELLOW;
-        if (s.paused || (s.friday && !s.done)) return BLUE;
+        if (s.paused || (s.rest && !s.done)) return BLUE;
         return s.done ? GREEN : RED;
     }
 
@@ -148,7 +156,7 @@ public final class DDWidget {
         boolean todayHasOpen = false;
         for (JSONObject r : today) if (!r.optBoolean("done", false)) todayHasOpen = true;
         // Nothing planned today but the streak still needs a lesson: pull the next one forward.
-        if (!todayHasOpen && !s.done && !s.paused && !s.friday && overdue.isEmpty() && !later.isEmpty()) {
+        if (!todayHasOpen && !s.done && !s.paused && !s.rest && overdue.isEmpty() && !later.isEmpty()) {
             String first = later.firstKey();
             List<JSONObject> l = later.get(first);
             today.add(l.remove(0));
@@ -166,7 +174,7 @@ public final class DDWidget {
             }
             budget = addHeader(c, v, label(s.today, "EEEE, d MMM") + "  •  Today", "", today.isEmpty() ? GREY : WHITE, budget);
             for (JSONObject r : today) budget = addItem(c, v, r, false, budget);
-            if (today.isEmpty() && s.friday && !s.paused && budget > 0) { addNote(c, v, "❄ Rest day. Your streak is frozen."); budget--; }
+            if (today.isEmpty() && s.rest && !s.paused && budget > 0) { addNote(c, v, "❄ Rest day. No lesson planned, streak safe."); budget--; }
             for (String date : later.keySet()) {
                 String title = date.equals(s.tomorrow) ? label(date, "EEEE, d MMM") + "  •  Tomorrow" : label(date, "EEEE, d MMM");
                 budget = addHeader(c, v, title, "", WHITE, budget);
@@ -233,7 +241,7 @@ public final class DDWidget {
         for (int i = 0; i < 7; i++) {
             String dIso = iso(cal);
             boolean isToday = dIso.equals(s.today), past = dIso.compareTo(s.today) < 0;
-            boolean freeze = i == 4 || (!pFrom.isEmpty() && dIso.compareTo(pFrom) >= 0 && dIso.compareTo(pTo) <= 0);
+            boolean freeze = !isStudyDay(d, (i + 1) % 7) || (!pFrom.isEmpty() && dIso.compareTo(pFrom) >= 0 && dIso.compareTo(pTo) <= 0);
             int bg, fg = WHITE;
             if (active.contains(dIso)) { bg = R.drawable.dd_day_done; fg = DARK; }
             else if (isToday) bg = R.drawable.dd_day_today;

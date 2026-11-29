@@ -27,4 +27,12 @@ for name, label, res in [("DDWidgetLarge", "DailyDally upcoming", "dd_widget_lar
 if "DDWidgetLarge" not in text:
     text = re.sub(r"(\s*)</application>", receivers + r"\1</application>", text, count=1)
     manifest.write_text(text)
-print("Widgets installed")
+# Every build gets a higher version number, so a new APK installs over the old one.
+import os
+run = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+gradle = root.parent / "android" / "app" / "build.gradle"
+g = gradle.read_text()
+g = re.sub(r"versionCode \d+", f"versionCode {run}", g)
+g = re.sub(r'versionName "[^"]*"', f'versionName "1.{run}"', g)
+gradle.write_text(g)
+print("Widgets installed, version", run)
