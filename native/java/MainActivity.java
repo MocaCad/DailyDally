@@ -2,14 +2,27 @@ package com.mocacad.dailydally;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Window;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Lets the web app send progress to the home-screen widgets.
+        // Lets the web app talk to the widgets, mic, share menu and other apps.
         registerPlugin(WidgetBridge.class);
         super.onCreate(savedInstanceState);
+        Window w = getWindow();
+        w.setStatusBarColor(0xFF0E0F13);
+        w.setNavigationBarColor(0xFF0E0F13);
+        // The back button closes lessons and dialogs first, like a normal app.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() != null) getBridge().triggerWindowJSEvent("ddBack");
+                else moveTaskToBack(true);
+            }
+        });
         checkStart(getIntent());
     }
 

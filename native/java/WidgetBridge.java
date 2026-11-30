@@ -5,7 +5,14 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.media.MediaRecorder;
 import android.net.Uri;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -91,6 +98,117 @@ public class WidgetBridge extends Plugin {
     private void micPermsCallback(PluginCall call) {
         if (getPermissionState("microphone") == PermissionState.GRANTED) startListening(call);
         else call.reject("not_granted");
+    }
+
+    /* ---------- audio recorder (works without any speech service) ---------- */
+    private MediaRecorder recorder;
+    private File recordFile;
+
+    @PluginMethod
+    public void startRecording(PluginCall call) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", call, "recPermsCallback");
+        } else {
+            beginRecording(call);
+        }
+    }
+
+    @PermissionCallback
+    private void recPermsCallback(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) beginRecording(call);
+        else call.reject("not_granted");
+    }
+
+    @SuppressWarnings("deprecation")
+    private void beginRecording(PluginCall call) {
+        try {
+            releaseRecorder();
+            recordFile = new File(getContext().getCacheDir(), "explain-" + System.currentTimeMillis() + ".m4a");
+            recorder = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(getContext()) : new MediaRecorder();
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setAudioEncodingBitRate(64000);
+            recorder.setAudioSamplingRate(44100);
+            recorder.setOutputFile(recordFile.getAbsolutePath());
+            recorder.prepare();
+            recorder.start();
+            call.resolve();
+        } catch (Exception e) {
+            releaseRecorder();
+            call.reject("record_failed: " + e.getMessage());
+        }
+    }
+
+    /** Stops recording and returns the audio as base64 so the page can play it back. */
+    @PluginMethod
+    public void stopRecording(PluginCall call) {
+        try {
+            if (recorder == null) { call.reject("not_recording"); return; }
+            recorder.stop();
+            releaseRecorder();
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            try (FileInputStream in = new FileInputStream(recordFile)) {
+                byte[] chunk = new byte[8192];
+                int n;
+                while ((n = in.read(chunk)) > 0) buf.write(chunk, 0, n);
+            }
+            byte[] bytes = buf.toByteArray();
+            JSObject r = new JSObject();
+            r.put("data", Base64.encodeToString(bytes, Base64.NO_WRAP));
+            r.put("mime", "audio/mp4");
+            call.resolve(r);
+        } catch (Exception e) {
+            releaseRecorder();
+            call.reject("stop_failed: " + e.getMessage());
+        }
+    }
+
+    private void releaseRecorder() {
+        if (recorder != null) {
+            try { recorder.release(); } catch (Exception ignored) {}
+            recorder = null;
+        }
+    }
+
+    /* ---------- other apps on the tablet (e.g. Pydroid 3) ---------- */
+    @PluginMethod
+    public void appInstalled(PluginCall call) {
+        String pkg = call.getString("pkg", "");
+        JSObject r = new JSObject();
+        r.put("installed", getContext().getPackageManager().getLaunchIntentForPackage(pkg) != null);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openApp(PluginCall call) {
+        Intent i = getContext().getPackageManager().getLaunchIntentForPackage(call.getString("pkg", ""));
+        if (i == null) { call.reject("not_installed"); return; }
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /* ---------- feel like an app ---------- */
+    @PluginMethod
+    @SuppressWarnings("deprecation")
+    public void vibrate(PluginCall call) {
+        try {
+            Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            long ms = call.getInt("ms", 12);
+            if (v != null) {
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(ms);
+            }
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    /** Back button on the home screen: go to the background, like other apps. */
+    @PluginMethod
+    public void exitApp(PluginCall call) {
+        getActivity().runOnUiThread(() -> getActivity().moveTaskToBack(true));
+        call.resolve();
     }
 
     private void startListening(final PluginCall call) {

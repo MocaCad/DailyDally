@@ -28,8 +28,10 @@ for name, label, res in [("DDWidgetLarge", "DailyDally upcoming", "dd_widget_lar
 extra = """
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <package android:name="ru.iiec.pydroid3" />
     </queries>
 """
 if "RECORD_AUDIO" not in text:

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
 <title>DailyDally</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -27,10 +27,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
 .chips span{display:flex;gap:5px;align-items:center}
 .chips .cold{opacity:.4;filter:grayscale(1)}
 nav.tabs{display:flex;gap:2px;margin-left:auto}
-nav.tabs button{background:none;border:0;color:var(--mute);font:700 14px/1 inherit;padding:11px 13px;border-radius:12px;cursor:pointer;display:flex;gap:7px;align-items:center}
-nav.tabs button span{font-size:17px}
-nav.tabs button[aria-selected="true"]{background:rgba(252,228,42,.13);color:var(--accent);box-shadow:inset 0 0 0 2px rgba(252,228,42,.45)}
-@media(max-width:880px){.brand b{display:none}nav.tabs button em{display:none}nav.tabs button{padding:11px}}
+@media(max-width:880px){.brand b{display:none}}
 @media(max-width:560px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;justify-content:space-around;background:#0f1115;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
   body{padding-bottom:70px}.chips{margin-left:auto}
@@ -251,20 +248,87 @@ dialog#share::backdrop{background:rgba(0,0,0,.7)}
 dialog#share textarea{min-height:200px;font:13px/1.5 ui-monospace,Menlo,monospace}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:90vw;box-shadow:0 4px 0 #b8a400}
 .toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ===================== Modern refresh ===================== */
+@font-face{font-family:"Inter";src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0e0f13;--panel:#16181e;--panel2:#1d2028;--line:#2a2e38;--ink:#f3f2ee;--mute:#a0a6b1;--accent:#fce42a;--accent-ink:#1a1700;--good:#4ade80;--good2:#22a355;--bad:#f87171;--bad2:#d94848;--blue:#60a5fa;--r:22px;--rail:92px}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss01";letter-spacing:-.005em;background:radial-gradient(1200px 600px at 80% -10%,rgba(252,228,42,.06),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(96,165,250,.06),transparent 60%),var(--bg);background-attachment:fixed;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+textarea,input,pre.code,.bubble,.tutor,.msg{-webkit-user-select:text;user-select:text}
+h1{font-weight:800;letter-spacing:-.03em}h2{font-weight:750;letter-spacing:-.02em}h3{font-weight:700}
+/* navigation rail (tablet landscape) / bottom bar (portrait) */
+.rail{position:fixed;z-index:40;left:0;top:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;background:rgba(14,15,19,.82);backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.rail-logo i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#fff27a,#fce42a 55%,#e8c900);color:var(--accent-ink);font-style:normal;font-weight:900;font-size:15px;margin-bottom:18px;box-shadow:0 6px 20px rgba(252,228,42,.25)}
+.rail button{width:76px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--mute);padding:6px 0 8px;cursor:pointer;font:600 11.5px inherit;border-radius:16px;transition:color .2s}
+.rail button .ic{width:56px;height:32px;display:grid;place-items:center;border-radius:16px;transition:background .25s,transform .2s}
+.rail button .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail button em{font-style:normal}
+.rail button[aria-selected="true"]{color:var(--ink)}
+.rail button[aria-selected="true"] .ic{background:rgba(252,228,42,.16);color:var(--accent)}
+.rail button:active .ic{transform:scale(.92)}
+.appbar{position:sticky;top:0;z-index:20;padding-left:var(--rail);background:linear-gradient(var(--bg) 40%,rgba(14,15,19,0));}
+.appbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.appbar .brand{visibility:hidden}
+.brand i{border-radius:12px;box-shadow:none;background:linear-gradient(145deg,#fff27a,#fce42a 55%,#e8c900)}
+.chips{margin-left:auto;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:14px}
+.pill.hot{border-color:rgba(255,150,0,.5);color:#ffb347;background:rgba(255,150,0,.1)}
+.pill.cold{opacity:.7}
+main.wrap{padding-left:calc(var(--rail) + 20px)}
+.wrap{max-width:1180px}
+@media(max-width:900px){
+  .rail{top:auto;right:0;width:auto;height:auto;flex-direction:row;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line)}
+  .rail-logo{display:none}.rail button{width:auto;flex:1}
+  .appbar{padding-left:0}.appbar .brand{visibility:visible}main.wrap{padding-left:20px}body{padding-bottom:84px}
+}
+/* surfaces */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.25)}
+.btn{border:1px solid var(--line);border-radius:12px;font-weight:650;transition:transform .12s,border-color .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.big{border-bottom-width:3px;border-radius:14px;letter-spacing:.06em;font-weight:800;box-shadow:0 8px 24px rgba(252,228,42,.18)}
+.big.green{box-shadow:0 8px 24px rgba(74,222,128,.2)}.big.red{box-shadow:0 8px 24px rgba(248,113,113,.2)}
+.big:disabled{box-shadow:none}
+.today{border-width:1px}
+.today.risk{background:radial-gradient(500px 220px at 0 0,rgba(248,113,113,.18),transparent 70%),var(--panel);border-color:rgba(248,113,113,.5)}
+.today.safe{background:radial-gradient(500px 220px at 0 0,rgba(74,222,128,.16),transparent 70%),var(--panel);border-color:rgba(74,222,128,.45)}
+.today.calm{background:radial-gradient(500px 220px at 0 0,rgba(96,165,250,.16),transparent 70%),var(--panel);border-color:rgba(96,165,250,.4)}
+.unit{border-radius:24px;padding:20px 22px;box-shadow:0 14px 34px rgba(0,0,0,.3);background:linear-gradient(135deg,var(--uc),color-mix(in srgb,var(--uc) 70%,#000))}
+.unit span{font-weight:800;letter-spacing:-.02em}
+.wklabel{font-weight:700;letter-spacing:.1em;font-size:11.5px}
+.wklabel::before,.wklabel::after{height:1px}
+.node{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--uc) 55%,#fff),var(--uc) 60%);box-shadow:0 7px 0 color-mix(in srgb,var(--uc) 55%,#000),0 14px 24px rgba(0,0,0,.35)}
+.node.done{background:radial-gradient(circle at 35% 30%,#fff7a8,#fce42a 60%);box-shadow:0 7px 0 #b8a400,0 14px 24px rgba(0,0,0,.35)}
+.node.locked{background:linear-gradient(#262a33,#20232b);box-shadow:0 7px 0 #14161b;color:#5d6470}
+.node .tip{border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.lv-top .bar{height:14px}
+#lv{background:radial-gradient(900px 400px at 50% -20%,rgba(96,165,250,.08),transparent 70%),var(--bg)}
+.bubble{border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.bubble::before{border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps button,.opts button{border:1px solid var(--line);border-bottom-width:3px;border-radius:18px;background:var(--panel)}
+.mic{width:112px;height:112px;color:var(--blue);background:radial-gradient(circle at 35% 30%,rgba(96,165,250,.28),rgba(96,165,250,.08));border:2px solid rgba(96,165,250,.7)}
+.mic svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic.rec{color:var(--bad);background:radial-gradient(circle at 35% 30%,rgba(248,113,113,.3),rgba(248,113,113,.08));border-color:var(--bad)}
+.toolbtn{border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:15px}
+section.view.on{animation:pageIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.995)}}
+.toast{border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+@media(min-width:901px){.toast{bottom:28px}}
+.side .card h3{font-size:15px}
+.path{padding:52px 0 12px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<nav class="rail" role="tablist" aria-label="Sections">
+  <div class="rail-logo" aria-hidden="true"><i>&lt;/&gt;</i></div>
+    <button role="tab" data-v="learn" aria-selected="true"><span class="ic" data-ic="path"></span><em>Learn</em></button>
+    <button role="tab" data-v="morepy"><span class="ic" data-ic="code"></span><em>Python+</em></button>
+    <button role="tab" data-v="prog"><span class="ic" data-ic="chart"></span><em>Progress</em></button>
+    <button role="tab" data-v="plan"><span class="ic" data-ic="spark"></span><em>Planner</em></button>
+    <button role="tab" data-v="journal"><span class="ic" data-ic="pen"></span><em>Journal</em></button>
+    <button role="tab" data-v="more"><span class="ic" data-ic="sliders"></span><em>More</em></button>
+</nav>
+<header class="appbar"><div class="wrap">
   <div class="brand"><i aria-hidden="true">&lt;/&gt;</i><b>DailyDally</b></div>
-  <div class="chips"><span id="cStreak" title="Day streak">🔥 0</span><span title="Total XP">⚡ <b id="cXp">0</b></span></div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-v="learn" aria-selected="true"><span>🏠</span><em>Learn</em></button>
-    <button role="tab" data-v="morepy"><span>🐍</span><em>More Python</em></button>
-    <button role="tab" data-v="prog"><span>📈</span><em>Progress</em></button>
-    <button role="tab" data-v="plan"><span>🤖</span><em>Planner</em></button>
-    <button role="tab" data-v="journal"><span>✒️</span><em>Journal</em></button>
-    <button role="tab" data-v="more"><span>⋯</span><em>More</em></button>
-  </nav>
+  <div class="chips"><span class="pill" id="cStreak" title="Day streak">🔥 0</span><span class="pill" title="Total XP">⚡ <b id="cXp">0</b></span></div>
 </div></header>
 
 <main class="wrap">
@@ -400,6 +464,10 @@ dialog#share textarea{min-height:200px;font:13px/1.5 ui-monospace,Menlo,monospac
         <div class="dayp" id="dayPick"></div>
         <div class="controls" style="margin-top:10px"><button class="btn" data-pace="1,3,6">Relaxed · 3 a week</button><button class="btn" data-pace="1,2,4,6">Steady · 4</button><button class="btn" data-pace="1,2,3,4,6">Fast · 5</button></div>
         <p class="ev" id="paceInfo"></p></div>
+      <div class="card" id="pyAppCard" hidden><h3>Python app</h3>
+        <p class="ev">Pydroid 3 is installed on this tablet. Lessons can copy their code and open it there, or use JupyterLite in the browser.</p>
+        <div class="controls" style="margin-top:10px"><button class="btn" data-py="pydroid">Pydroid 3</button><button class="btn" data-py="jupyter">JupyterLite</button><button class="btn" id="pydOpen">Open Pydroid 3</button></div>
+        <p class="ev">For NumPy and matplotlib in Pydroid, open its menu → Pip and install them once.</p></div>
       <div class="card"><h3>Dates</h3>
         <div class="controls" style="margin-top:10px"><label class="field">Path starts<input type="date" id="startDate"></label></div>
         <div class="controls" style="margin-top:10px"><label class="field">Pause from<input type="date" id="pFrom"></label><label class="field">Pause to<input type="date" id="pTo"></label></div>
@@ -440,6 +508,16 @@ const UNITS=[{"name":"Python essentials","fig":"snake","src":"30 Days of Python,
 const MORE=[{"d":16,"t":"Date and time","tool":"jup","note":"The datetime module: today's date, formatting, and time between two dates."},{"d":17,"t":"Exception handling","tool":"jup","note":"try / except so your programs survive bad input instead of crashing."},{"d":18,"t":"Regular expressions","tool":"jup","note":"Search text with patterns, e.g. find every email or number in a paragraph."},{"d":19,"t":"File handling","tool":"jup","note":"Read and write text, CSV and JSON files. Upload the data files from the repo into JupyterLite."},{"d":20,"t":"Package manager (pip)","tool":"cs","note":"Installing packages. In JupyterLite use %pip install; for the full thing, use a Codespace."},{"d":21,"t":"Classes and objects","tool":"jup","note":"Make your own types with class: the base of bigger programs and simulations."},{"d":22,"t":"Web scraping","tool":"cs","note":"Pull data from websites with requests and BeautifulSoup. Needs a Codespace; the browser blocks it in JupyterLite."},{"d":23,"t":"Virtual environments","tool":"cs","note":"Keep each project's packages separate. Do this in a Codespace terminal."},{"d":24,"t":"Statistics with NumPy","tool":"jup","note":"Mean, median, standard deviation and arrays: very useful for physics labs."},{"d":25,"t":"Pandas","tool":"jup","note":"Tables of data: load a CSV, filter rows and sum columns."},{"d":26,"t":"Python for the web (Flask)","tool":"cs","note":"Build a small website with Python. Run it in a Codespace."},{"d":27,"t":"Python with MongoDB","tool":"cs","note":"Optional: store data in a database. Needs a free MongoDB Atlas account."},{"d":28,"t":"What an API is","tool":null,"note":"Reading only: how programs talk to each other over the internet."},{"d":29,"t":"Building an API","tool":"cs","note":"Make your own API with Flask in a Codespace."},{"d":30,"t":"Conclusions","tool":null,"note":"Look back on what you've learned and plan what's next."}];
 const REPOS=[["Asabeneh/30-Days-Of-Python","Extra daily Python exercises when Unit 1 feels too easy","1–3"],["exercism/python","The Exercism Python track (the exercises live on exercism.org)","2–3"],["rougier/numpy-100","100 NumPy exercises. Do the first 20.","3"],["jakevdp/PythonDataScienceHandbook","Free book: the NumPy and matplotlib chapters","3, 9–10"],["TheAlgorithms/Python","How other people write linear algebra and physics code","3, 11"],["Asabeneh/30-Days-Of-JavaScript","JS basics in daily chunks","4–5"],["wesbos/JavaScript30","30 small vanilla JS projects. Try the drawing ones.","5"],["getify/You-Dont-Know-JS","Free books on how JS really works. Read \"Get Started\".","4"],["Asabeneh/30-Days-Of-HTML","HTML refresher","6"],["thomaspark/flexboxfroggy","Flexbox Froggy (open source)","6"],["thomaspark/gridgarden","Grid Garden (open source)","6"],["liriliri/eruda","Console and inspector for your tablet","6–7"],["mdn/content","Source of MDN, the HTML/CSS/JS reference","4–7"],["pcottle/learnGitBranching","Visual git branching game","8"],["firstcontributions/first-contributions","Your first pull request to someone else's repo","8"],["practical-tutorials/project-based-learning","Project ideas for after the path","12+"]];
 
+const ICONS={
+ path:'<svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M7.2 19H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5.8"/></svg>',
+ code:'<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+ chart:'<svg viewBox="0 0 24 24"><path d="M5 20v-8M11 20V5M17 20v-5M3 20h18"/></svg>',
+ spark:'<svg viewBox="0 0 24 24"><path d="M11 3l1.9 4.9L18 9.8l-5.1 1.9L11 17l-1.9-5.3L4 9.8l5.1-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20l4.2-1L19 8.2a2.1 2.1 0 0 0-3-3L5.2 15.8z"/><path d="M14.5 6.5l3 3"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M11 17h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.8" cy="17" r="2.3"/></svg>',
+ mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+ stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>'};
+document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ICONS[e.dataset.ic]);
 const UCOL=["#7cc4f5","#f7df4f","#f39a7c","#c9a6ff","#6fe0ee","#fce42a"];
 const ICON=["⭐","📘","🧠","🔧","🎤","🏆","💡","🧪","🛠️","📈"];
 const FIG={
@@ -525,7 +603,7 @@ function renderToday(){
 }
 function renderGoal(){
   const done=doneToday(),C=2*Math.PI*30;
-  $("#goal").innerHTML=`<svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="#1c1f27" stroke-width="10"/><circle class="fg" cx="37" cy="37" r="30" fill="none" stroke="${done?"#58cc02":"#fce42a"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${done?0:C*0.98}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" font-size="20" font-weight="900" fill="#f2f1ec">${done?"✓":"0/1"}</text></svg><div><h3>Daily goal</h3><p class="ev" style="margin:0">${done?"Done! Come back tomorrow.":"1 lesson a day keeps the streak alive."}</p></div>`;
+  $("#goal").innerHTML=`<svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="#1c1f27" stroke-width="10"/><circle class="fg" cx="37" cy="37" r="30" fill="none" stroke="${done?"#58cc02":"#fce42a"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${done?0:C}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" font-size="20" font-weight="900" fill="#f2f1ec">${done?"✓":"0/1"}</text></svg><div><h3>Daily goal</h3><p class="ev" style="margin:0">${done?"Done! Come back tomorrow.":"1 lesson a day keeps the streak alive."}</p></div>`;
   const mon=mondayOf(today()),days=activeDays(),L="MTWTFSS";
   $("#dots").innerHTML=[...Array(7)].map((_,i)=>{const d=addD(mon,i),hit=days.has(iso(d)),fr=!hit&&isFreeze(d)&&d<=today();return `<span class="${hit?"hit":fr?"frz":""} ${iso(d)===iso(today())?"now":""}" style="animation-delay:${i*.06}s" title="${fmt(d)}">${hit?"✓":fr?"❄":L[i]}</span>`}).join("");
 }
@@ -572,9 +650,10 @@ function setFoot(kind,html,label,cls,disabled){const f=$("#lvFoot");f.className=
 function renderStep(){
   const {t,step}=LV,L=t.L,s=STEPS[step],b=$("#lvBody");
   $("#lvBar").style.width=(step/4*100)+"%";$("#lvXp").textContent=LV.review?"Review":`+${t.mins} XP`;
-  const tool=L.tool&&TOOLS[L.tool]?`<a class="toolbtn" href="${TOOLS[L.tool][1]}" target="_blank" rel="noopener">↗ Open ${esc(TOOLS[L.tool][0])}</a>`:"";
+  const tool=L.tool==="jup"&&usePydroid()?`<button class="toolbtn" id="pydBtn">▶ ${L.code?"Copy code & open":"Open"} Pydroid 3</button>`:L.tool&&TOOLS[L.tool]?`<a class="toolbtn" href="${TOOLS[L.tool][1]}" target="_blank" rel="noopener">↗ Open ${esc(TOOLS[L.tool][0])}</a>`:"";
   const read=L.day?`<a class="toolbtn" style="color:var(--accent);border-color:#5a5320;background:rgba(252,228,42,.07)" href="${PY_REPO+PY_DAYS[L.day]}" target="_blank" rel="noopener">📖 Read Day ${L.day} on GitHub</a>`:"";
   b.parentElement.scrollTop=0;
+  setTimeout(()=>{const pb=$("#pydBtn");if(pb)pb.onclick=()=>openPydroid(L.code)},0);
   if(s==="learn"){
     b.innerHTML=`<div class="lv-kicker">Unit ${t.phase+1} · Lesson ${t.n+1} of ${ALL.length}</div><h2>${esc(t.text)}</h2>
       <div class="speech">${pix("",72)}<div class="bubble">${esc(L.learn)}</div></div>
@@ -596,9 +675,9 @@ function renderStep(){
     const prev=(S.say||{})[t.id]||"";
     b.innerHTML=`<div class="lv-kicker">Say it out loud</div><h2>Explain it, no notes</h2>
       <div class="speech">${pix("",72)}<div class="bubble"><b>${esc(L.say)}</b><br><span class="ev">Tap the mic and explain out loud, like you would to a judge. Then fact-check your answer.</span></div></div>
-      <button class="mic" id="micBtn" aria-label="Start recording">🎙️</button><p class="ev" id="micState">Getting the mic ready…</p>
+      <button class="mic" id="micBtn" aria-label="Start recording"></button><p class="ev" id="micState">Getting the mic ready…</p>
       <audio id="micAudio" controls hidden style="width:100%;margin-bottom:10px"></audio>
-      <textarea id="sayTxt" placeholder="Your words appear here as you speak. You can also type, or fix mistakes.">${esc(prev)}</textarea>
+      <textarea id="sayTxt" placeholder="Your words appear here as you speak. You can also type, or fix mistakes.">${esc(prev)}</textarea><p class="ev" style="margin:6px 0 0">Tip: your keyboard's 🎤 voice-typing button also works in this box.</p>
       <div class="controls" style="margin-top:10px"><button class="btn pri" id="factBtn">✅ Fact-check my answer</button></div>
       <div id="sayOut" class="bubble" hidden style="white-space:pre-wrap;margin-top:12px"></div>`;
     setFoot("","","I explained it","green");
@@ -609,13 +688,14 @@ function renderStep(){
     b.innerHTML=`<div class="done-screen">${pix("happy jump",130).replace('class="pix','style="margin:0 auto" class="pix')}<h2>${LV.review?"Review complete!":"Lesson complete!"}</h2><p class="ev">${esc(t.text)}</p>
       <div class="tiles"><div class="tile" style="--tc:#fce42a;--d:.1s"><small>XP</small><b id="tXp">+0</b></div><div class="tile" style="--tc:#ff9600;--d:.25s"><small>Streak</small><b>🔥 ${st}</b></div><div class="tile" style="--tc:#58cc02;--d:.4s"><small>Path</small><b>${ALL.filter(isDone).length}/${ALL.length}</b></div></div></div>`;
     $("#lvBar").style.width="100%";setFoot("","","Continue","green");
-    countUp($("#tXp"),LV.review?0:t.mins);confetti();
+    countUp($("#tXp"),LV.review?0:t.mins);confetti();hap(30);
   }
 }
 $("#lvGo").onclick=()=>{
   if(!LV)return;const s=STEPS[LV.step];
   if(s==="check"&&LV.state==="idle"){const Q=LV.t.L.quiz,ok=LV.pick===Q.a;LV.state=ok?"ok":"no";
     document.querySelectorAll(".opts button").forEach((x,i)=>{if(i===LV.pick)x.classList.add(ok?"right":"wrong");if(ok&&i===Q.a)x.classList.add("right")});
+    hap(ok?18:40);
     if(ok)setFoot("ok",`<div class="ico">🎉</div><div><strong>${["Nice!","Correct!","Exactly!","You got it!"][LV.t.n%4]}</strong><p>${esc(Q.why)}</p></div>`,"Continue","green");
     else{LV.tries++;setFoot("no",`<div class="ico">💡</div><div><strong>Not quite</strong><p>${LV.tries>1?esc(Q.why):"Think about it once more."}</p></div>`,"Try again","red")}
     return}
@@ -630,6 +710,19 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
   const t0=performance.now();(function f(n){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
     if(n-t0<2200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 
+/* ---------- APP INTEGRATION: haptics, back button, Pydroid ---------- */
+function hap(ms){const C=native();if(C){C.nativePromise("WidgetBridge","vibrate",{ms:ms||12}).catch(()=>{});return}try{navigator.vibrate&&navigator.vibrate(ms||12)}catch(e){}}
+const PYD="ru.iiec.pydroid3";let hasPydroid=false;
+async function checkPydroid(){const C=native();if(!C)return;try{const r=await C.nativePromise("WidgetBridge","appInstalled",{pkg:PYD});hasPydroid=!!(r&&r.installed)}catch(e){}renderPyApp()}
+const usePydroid=()=>hasPydroid&&S.pyApp!=="jupyter";
+async function openPydroid(code){if(code)await copyText(code);try{await native().nativePromise("WidgetBridge","openApp",{pkg:PYD});toast(code?"Code copied. Long-press in Pydroid → Paste":"Opening Pydroid 3")}catch(e){toast("Couldn't open Pydroid 3")}}
+window.addEventListener("ddBack",()=>{
+  const sh=$("#share");if(sh&&sh.open){sh.close();return}
+  if(LV){closeLesson();return}
+  const cur=document.querySelector("section.view.on");if(cur&&cur.id!=="learn"){show("learn");return}
+  const C=native();if(C)C.nativePromise("WidgetBridge","exitApp",{}).catch(()=>{});
+});
+
 /* ---------- MIC + FACT-CHECK ---------- */
 let MIC={stop(){}};
 let _dict;function getDictation(){if(_dict!==undefined)return Promise.resolve(_dict);
@@ -639,37 +732,43 @@ async function speechAvailable(){const C=native();if(!C)return false;try{const r
 function appendSay(txt){const ta=$("#sayTxt");if(!ta||!txt)return;const cur=ta.value;ta.value=cur?(cur.replace(/\s+$/,"")+" "+txt.trim()):txt.trim()}
 async function setupMic(){
   MIC.stop();const btn=$("#micBtn"),st=$("#micState");if(!btn)return;
-  const dict=await getDictation();
-  const mode=dict?"dict":(await speechAvailable())?"stt":(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)?"rec":"none";
+  const C=native(),dict=await getDictation();
+  let mode=dict?"dict":C?((await speechAvailable())?"stt":"nrec"):(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)?"rec":"none";
   if(!$("#micBtn"))return;
-  let on=false,t0=0,tick=null;
-  const setOn=v=>{on=v;btn.classList.toggle("rec",v);btn.textContent=v?"⏹":"🎙️";btn.setAttribute("aria-label",v?"Stop recording":"Start recording");
-    clearInterval(tick);if(v){t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);st.textContent=`Recording… ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} · tap to stop`},500)}};
-  const ready={dict:"Tap the mic and speak. Your words are typed out live.",stt:"Tap the mic and speak. Your words are typed out when you pause.",rec:"Tap the mic to record yourself. Listen back, then type your key points below.",none:"No microphone here: type your explanation below."}[mode];
-  st.textContent=ready;if(mode==="none"){btn.disabled=true;return}
-  if(mode==="dict"){
-    const offs=[dict.onFinal(({text})=>appendSay(text)),dict.onPartial(({text})=>{if(on&&text)st.textContent="… "+text}),
-      dict.onState(({state,reason})=>{if(state==="idle"){setOn(false);st.textContent=reason==="not_granted"?"Mic blocked. Allow it in this page's Permissions menu, or type below.":reason==="unavailable"?"Dictation isn't available here. Type below instead.":"Done. Check the text, then fact-check it."}})];
-    btn.onclick=()=>{if(dict.active()){dict.stop();return}
-      dict.start().then(()=>setOn(true)).catch(e=>{setOn(false);st.textContent=e&&e.code==="not_granted"?"Mic blocked. Type your answer below.":"Couldn't start the mic. Try again, or type below."})};
-    MIC={stop(){try{offs.forEach(f=>f());if(dict.active())dict.stop()}catch(e){}clearInterval(tick)}};
-  } else if(mode==="stt"){
-    const C=native();
-    btn.onclick=async()=>{if(on){setOn(false);try{await C.nativePromise("WidgetBridge","stopListening",{})}catch(e){}st.textContent="Done. Check the text, then fact-check it.";return}
-      setOn(true);let quiet=0;
-      while(on&&$("#micBtn")){let r;try{r=await C.nativePromise("WidgetBridge","listen",{lang:"en-US"})}catch(e){setOn(false);st.textContent=String(e&&e.message||e).includes("not_granted")?"Mic permission was denied. Allow it in Settings → Apps → DailyDally.":"Speech-to-text failed. Type your answer below.";break}
-        if(r&&r.text){appendSay(r.text);quiet=0}else if(r&&r.error&&![6,7].includes(r.error)){setOn(false);st.textContent="Speech-to-text stopped (code "+r.error+"). Type the rest below.";break}else if(++quiet>=3){setOn(false);st.textContent="Stopped after a long silence. Tap to carry on.";break}}};
-    MIC={stop(){if(on){on=false;try{C.nativePromise("WidgetBridge","stopListening",{})}catch(e){}}clearInterval(tick)}};
-  } else {
-    let rec=null,stream=null,chunks=[];
-    btn.onclick=async()=>{if(on){try{rec.stop()}catch(e){}return}
-      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){st.textContent="Mic permission was denied. Type your answer below.";return}
+  let on=false,t0=0,tick=null,offs=[];
+  const say=m=>{if($("#micState"))st.textContent=m};
+  const setOn=v=>{on=v;btn.classList.toggle("rec",v);btn.innerHTML=v?ICONS.stop:ICONS.mic;btn.setAttribute("aria-label",v?"Stop recording":"Start recording");
+    clearInterval(tick);if(v){hap(15);t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);say(`${mode==="stt"?"Listening":"Recording"}… ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} · tap to stop`)},500)}};
+  const READY={dict:"Tap the mic and speak. Your words are typed out live.",stt:"Tap the mic and speak. Your words are typed out each time you pause.",nrec:"Tap the mic to record yourself, then listen back and type your key points.",rec:"Tap the mic to record yourself, then listen back and type your key points.",none:"No microphone here. Type your explanation below."};
+  const showAudio=(blob)=>{const a=$("#micAudio");if(a){a.src=URL.createObjectURL(blob);a.hidden=false}};
+  const b64blob=(b64,mime)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})};
+  let rec=null,stream=null,chunks=[];
+  const handlers={
+    dict:()=>{if(dict.active()){dict.stop();return}
+      dict.start().then(()=>setOn(true)).catch(e=>{setOn(false);say(e&&e.code==="not_granted"?"Mic blocked. Allow it in this page's Permissions menu, or type below.":"Couldn't start the mic. Try again, or type below.")})},
+    stt:async()=>{if(on){setOn(false);try{await C.nativePromise("WidgetBridge","stopListening",{})}catch(e){}say("Done. Check the text, then fact-check it.");return}
+      setOn(true);let quiet=0,heard=false;
+      while(on&&$("#micBtn")){let r;
+        try{r=await C.nativePromise("WidgetBridge","listen",{lang:"en-US"})}
+        catch(e){setOn(false);if(String(e&&e.message||e).includes("not_granted")){say("Mic permission was denied. Allow it in Settings → Apps → DailyDally → Permissions.");return}
+          mode="nrec";say("Your tablet's speech-to-text isn't working, so I'll record you instead. Tap the mic.");return}
+        if(r&&r.text){appendSay(r.text);heard=true;quiet=0}
+        else if(r&&r.error&&![6,7].includes(r.error)){setOn(false);if(!heard){mode="nrec";say(`Your tablet's speech-to-text didn't work (code ${r.error}), so I'll record you instead. Tap the mic.`)}else say("Stopped. Tap the mic to carry on.");return}
+        else if(++quiet>=3){setOn(false);say("Stopped after a long silence. Tap the mic to carry on.");return}}},
+    nrec:async()=>{if(on){try{const r=await C.nativePromise("WidgetBridge","stopRecording",{});setOn(false);showAudio(b64blob(r.data,r.mime||"audio/mp4"));say("Listen back ▶, then type your main points below (or use your keyboard's 🎤) and fact-check them.")}catch(e){setOn(false);say("Couldn't save the recording. Try again.")}return}
+      try{await C.nativePromise("WidgetBridge","startRecording",{});setOn(true)}
+      catch(e){const m=String(e&&e.message||e);if(m.includes("not_granted"))say("Mic permission was denied. Allow it in Settings → Apps → DailyDally → Permissions.");else{mode="rec";say("Trying the other recorder. Tap the mic again.")}}},
+    rec:async()=>{if(on){try{rec.stop()}catch(e){}return}
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say("Mic permission was denied, or there's no mic. Type your answer below.");return}
       chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-      rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());setOn(false);const a=$("#micAudio");if(a){a.src=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));a.hidden=false}
-        st.textContent="Listen back ▶, then type your main points below and fact-check them."};
-      rec.start();setOn(true)};
-    MIC={stop(){try{if(rec&&rec.state==="recording")rec.stop()}catch(e){}clearInterval(tick)}};
-  }
+      rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());setOn(false);showAudio(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));say("Listen back ▶, then type your main points below and fact-check them.")};
+      rec.start();setOn(true)}};
+  btn.innerHTML=ICONS.mic;say(READY[mode]);if(mode==="none"){btn.disabled=true;return}
+  if(mode==="dict")offs=[dict.onFinal(({text})=>appendSay(text)),dict.onPartial(({text})=>{if(on&&text)say("… "+text)}),
+    dict.onState(({state,reason})=>{if(state==="idle"){setOn(false);say(reason==="not_granted"?"Mic blocked. Allow it in this page's Permissions menu, or type below.":reason==="unavailable"?"Dictation isn't available here. Type below instead.":"Done. Check the text, then fact-check it.")}})];
+  btn.onclick=()=>handlers[mode]();
+  MIC={stop(){try{offs.forEach(f=>f());if(mode==="dict"&&dict.active())dict.stop()}catch(e){}
+    if(on){on=false;if(mode==="stt")C.nativePromise("WidgetBridge","stopListening",{}).catch(()=>{});if(mode==="nrec")C.nativePromise("WidgetBridge","stopRecording",{}).catch(()=>{});try{if(rec&&rec.state==="recording")rec.stop()}catch(e){}}clearInterval(tick)}};
 }
 function factPrompt(t,L,txt){return `You are a strict but kind tutor fact-checking a Year 11 student's spoken explanation. It was transcribed from speech, so ignore filler words and small transcription slips.
 Lesson: "${t.text}". What the lesson teaches: ${L.learn}
@@ -696,7 +795,7 @@ function renderProg(){
   $("#sDone").textContent=done+"%";$("#sDoneBar").style.width=done+"%";$("#sPlanMark").style.left=plan+"%";
   const gap=done-plan;$("#sStatus").textContent=inPause(today())?"Paused: schedule frozen":today()<d0(S.start)?"Not started yet":gap>=5?`Ahead by ${gap}%`:gap>=-5?"On track":gap>=-15?`Behind by ${-gap}%. Catch up at the weekend.`:`Behind by ${-gap}%. Move the start date in Settings; that's allowed.`;
   const st=streak();$("#sStreak").textContent=st.s;$("#sBest").textContent=`Best: ${st.best} · ❄ Rest days and the pause are freezes`;
-  $("#cStreak").textContent="🔥 "+st.s;$("#cStreak").className=doneToday()?"":"cold";
+  $("#cStreak").textContent="🔥 "+st.s;$("#cStreak").className="pill"+(doneToday()?" hot":" cold");
   const fixed=WEAK.filter(w=>weakPct(w.id)===100).length;$("#sWeak").textContent=`${fixed}/${WEAK.length}`;
   const low=[...WEAK].sort((a,b)=>weakPct(a.id)-weakPct(b.id))[0];$("#sNext").textContent=`Weakest: ${low.id} ${low.t} (${weakPct(low.id)}%)`;
   const xp=xpTotal(),L=Math.floor(xp/300)+1,into=xp%300;$("#cXp").textContent=xp;
@@ -845,6 +944,9 @@ function renderMorePy(){
 $("#repoTable").insertAdjacentHTML("beforeend",REPOS.map(([r,u,w])=>`<tr><td><a href="https://github.com/${r}" target="_blank" rel="noopener"><b>${r.split("/")[1]}</b></a><br><small style="color:var(--mute)">${r}</small></td><td>${u}</td><td>${w}</td></tr>`).join(""));
 document.querySelectorAll(".subtabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".subtabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("[data-sub]").forEach(s=>s.hidden=s.dataset.sub!==b.dataset.s)});
 [["#startDate","start"],["#pFrom","pFrom"],["#pTo","pTo"]].forEach(([s,k])=>{$(s).value=S[k]||"";$(s).onchange=e=>{S[k]=e.target.value;resetSchedule();save();renderAll()}});
+function renderPyApp(){const c=$("#pyAppCard");if(!c)return;c.hidden=!hasPydroid;
+  document.querySelectorAll("[data-py]").forEach(b=>{b.setAttribute("aria-pressed",(b.dataset.py==="pydroid")===usePydroid());b.onclick=()=>{S.pyApp=b.dataset.py;save();renderPyApp()}});
+  const o=$("#pydOpen");if(o)o.onclick=()=>openPydroid("")}
 function renderDays(){const order=[1,2,3,4,5,6,0];$("#dayPick").innerHTML=order.map(d=>`<button data-d="${d}" aria-pressed="${S.days.includes(d)}">${DAYN[d]}</button>`).join("");
   $("#dayPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(S.days.includes(d)){if(S.days.length===1)return toast("Keep at least one study day");S.days=S.days.filter(x=>x!==d)}else S.days=[...S.days,d].sort();resetSchedule();save();renderAll()});
   const last=plannedDate(ALL[ALL.length-1]);$("#paceInfo").textContent=`${S.days.length} lessons a week. At this pace you finish all ${ALL.length} lessons around ${last.toLocaleDateString(undefined,{month:"long",year:"numeric"})}.`;
@@ -859,13 +961,14 @@ $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new
 $("#resetBtn").onclick=()=>{if(!confirmTwice("#resetBtn","Tap again to reset"))return;S=Object.assign({},DEF,{done:{},check:{},bonus:{},chat:[]});resetSchedule();save();renderAll();toast("Progress reset")};
 
 /* tabs */
-function show(v){document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id===v));window.scrollTo({top:0})}
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){hap(8);document.querySelectorAll("nav.rail button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id===v));window.scrollTo({top:0})}
+document.querySelectorAll("nav.rail button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 function renderAll(){renderToday();renderGoal();renderUnitCard();renderPath();renderMorePy();renderProg();renderDays();pushWidget()}
 renderAll();
 setInterval(()=>{if(!LV)renderToday()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!LV)renderAll();checkWidgetStart()}});
 setTimeout(checkWidgetStart,400);
+setTimeout(checkPydroid,300);
 if(!window.Capacitor&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
