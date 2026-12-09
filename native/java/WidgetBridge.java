@@ -19,6 +19,8 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowInsetsControllerCompat;
+import android.view.Window;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -201,6 +203,21 @@ public class WidgetBridge extends Plugin {
                 else v.vibrate(ms);
             }
         } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    /** Matches the phone's status and navigation bars to the light or dark Windows 98 skin. */
+    @PluginMethod
+    public void setBars(PluginCall call) {
+        final boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+        getActivity().runOnUiThread(() -> {
+            Window w = getActivity().getWindow();
+            w.setStatusBarColor(dark ? 0xFF0D3535 : 0xFF008080);
+            w.setNavigationBarColor(dark ? 0xFF3B3B40 : 0xFFC0C0C0);
+            WindowInsetsControllerCompat bars = new WindowInsetsControllerCompat(w, w.getDecorView());
+            bars.setAppearanceLightStatusBars(false);
+            bars.setAppearanceLightNavigationBars(!dark);
+        });
         call.resolve();
     }
 
