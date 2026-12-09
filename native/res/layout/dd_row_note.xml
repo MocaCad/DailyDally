@@ -4,5 +4,5 @@
     <TextView android:layout_width="match_parent" android:layout_height="1dp" android:background="#FF2A2E37"/>
     <TextView android:id="@+id/n_text" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingStart="20dp" android:paddingEnd="18dp" android:paddingTop="10dp" android:paddingBottom="10dp"
-        android:textColor="#FF9AA0AB" android:textSize="14.5sp"/>
+        android:textColor="#FF404040" android:textSize="14.5sp"/>
 </LinearLayout>

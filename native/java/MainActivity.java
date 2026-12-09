@@ -3,6 +3,7 @@ package com.mocacad.dailydally;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Window;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
@@ -13,8 +14,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridge.class);
         super.onCreate(savedInstanceState);
         Window w = getWindow();
-        w.setStatusBarColor(0xFF0E0F13);
-        w.setNavigationBarColor(0xFF0E0F13);
+        // Windows 98 look: teal desktop above, grey taskbar below.
+        w.setStatusBarColor(0xFF008080);
+        w.setNavigationBarColor(0xFFC0C0C0);
+        WindowInsetsControllerCompat bars = new WindowInsetsControllerCompat(w, w.getDecorView());
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(true);
         // The back button closes lessons and dialogs first, like a normal app.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

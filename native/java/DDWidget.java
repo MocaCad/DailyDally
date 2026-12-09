@@ -21,8 +21,8 @@ import org.json.JSONObject;
 /** Draws the three home-screen widgets from the last snapshot the app saved. */
 public final class DDWidget {
     static final String PREFS = "dailydally_widget";
-    private static final int WHITE = 0xFFF2F1EC, GREY = 0xFF9AA0AB, ORANGE = 0xFFF5A524, RED = 0xFFFF6B5B,
-            GREEN = 0xFF58CC02, BLUE = 0xFF60A5FA, YELLOW = 0xFFFCE42A, DARK = 0xFF1A1700;
+    private static final int WHITE = 0xFF000000, GREY = 0xFF404040, ORANGE = 0xFF800000, RED = 0xFFC00000,
+            GREEN = 0xFF008000, BLUE = 0xFF000080, YELLOW = 0xFF000080, DARK = 0xFF1A1700;
     private static final int[] LABELS = {R.id.l0, R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5, R.id.l6};
     private static final int[] CIRCLES = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6};
     private static final SimpleDateFormat ISO = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -243,7 +243,7 @@ public final class DDWidget {
             boolean isToday = dIso.equals(s.today), past = dIso.compareTo(s.today) < 0;
             boolean freeze = !isStudyDay(d, (i + 1) % 7) || (!pFrom.isEmpty() && dIso.compareTo(pFrom) >= 0 && dIso.compareTo(pTo) <= 0);
             int bg, fg = WHITE;
-            if (active.contains(dIso)) { bg = R.drawable.dd_day_done; fg = DARK; }
+            if (active.contains(dIso)) { bg = R.drawable.dd_day_done; fg = 0xFFFFFFFF; }
             else if (isToday) bg = R.drawable.dd_day_today;
             else if (past && freeze) bg = R.drawable.dd_day_freeze;
             else if (past) { bg = R.drawable.dd_day_past; fg = GREY; }
