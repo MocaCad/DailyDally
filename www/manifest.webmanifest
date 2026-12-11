@@ -1,7 +1,7 @@
 {
  "name": "DailyDally",
  "short_name": "DailyDally",
- "description": "Syed's Duolingo-style path to Python, JavaScript, HTML and CSS",
+ "description": "A Windows 98-style learning path for Python, JavaScript, HTML, CSS, Git and building with AI",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

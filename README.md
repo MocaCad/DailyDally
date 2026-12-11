@@ -1,11 +1,17 @@
-# DailyDally
+# DailyDally 98
 
-Syed's Duolingo-style path to Python, JavaScript, HTML and CSS: 65 lessons that unlock in order (Unit 1 follows [30 Days of Python](https://github.com/Asabeneh/30-Days-Of-Python)), a More Python page for days 16–30, a study-days pace setting, streaks and XP, a full lesson flow (learn, do, quick check, say it), an exam pause, home-screen widgets, a stylus journal with palm rejection, and an AI planner.
+A Duolingo-style learning path in a Windows 98 skin: 75 short lessons for Python, JavaScript, HTML, CSS, Git and building with AI. It has Bro Code videos cued to the right chapter, a Jupyter-style Python notebook that runs in the app, quick quizzes that change every time, streaks and XP, an AI planner, a stylus journal, draggable windows, wallpapers and a dark mode.
 
-## Get the app
+**Use it in a browser (computers, tablets, phones):** https://mocacad.github.io/DailyDally/
+
+**Android app:** [download the latest APK](https://github.com/MocaCad/DailyDally/releases/latest/download/DailyDally.apk), open it, and allow "install unknown apps" once.
+
+The first time you open it, a short setup asks your name, study days and any exam break. Everything you do stays on your own device.
+
+## Get the Android app
 Open **Releases** (right side of this page), download the latest `DailyDally.apk`, and open it on your Android tablet. Allow "install unknown apps" once when asked.
 
-Every push to `main` builds a new APK automatically (see `.github/workflows/build-apk.yml`).
+Every push to `main` builds a new APK (`.github/workflows/build-apk.yml`) and republishes the website (`.github/workflows/pages.yml`).
 
 ## What's inside
 - `www/`: the app itself (one HTML file, plus manifest, service worker and icons)
