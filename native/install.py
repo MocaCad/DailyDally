@@ -31,6 +31,7 @@ extra = """
     <uses-permission android:name="android.permission.VIBRATE" />
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
         <package android:name="ru.iiec.pydroid3" />
     </queries>
 """

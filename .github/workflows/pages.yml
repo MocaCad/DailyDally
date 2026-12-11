@@ -5,7 +5,7 @@ name: Website (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["www/**", ".github/workflows/pages.yml"]
+    paths: ["www/**", ".github/workflows/pages.yml", "native/fetch-stt.mjs", "package.json"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Offline speech-to-text for the mic (downloaded only when someone uses it)
+      - name: Bundle speech-to-text
+        run: |
+          npm install --no-save --ignore-scripts @huggingface/transformers@4.3.2
+          node native/fetch-stt.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

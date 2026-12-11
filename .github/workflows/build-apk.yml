@@ -29,6 +29,17 @@ jobs:
         run: python3 native/install.py
       - name: Bundle Python for the in-app Notebook (Pyodide + NumPy + matplotlib)
         run: node native/fetch-pyodide.mjs
+      - name: Bundle offline speech-to-text (Whisper tiny.en)
+        run: node native/fetch-stt.mjs
+      - name: Check speech-to-text turns a real clip into the right words
+        run: |
+          node native/test-stt.mjs /tmp/jfk.wav
+          npx playwright install --with-deps chromium
+          mkdir -p www/_t && cp /tmp/jfk.wav www/_t/
+          (cd www && python3 -m http.server 8123 >/tmp/srv.log 2>&1 &)
+          sleep 2
+          node native/test-stt-browser.cjs http://localhost:8123/index.html /tmp/jfk.wav
+          rm -rf www/_t
       - name: Copy web files into the app
         run: npx cap sync android
       - name: Use the app's fixed signing key

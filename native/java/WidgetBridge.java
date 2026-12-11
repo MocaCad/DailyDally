@@ -14,6 +14,12 @@ import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.content.pm.ResolveInfo;
+import android.speech.RecognitionService;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -79,10 +85,39 @@ public class WidgetBridge extends Plugin {
     /* ---------- speech to text (uses the tablet's own speech service, if it has one) ---------- */
     private SpeechRecognizer recognizer;
 
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+
     @PluginMethod
     public void speechAvailable(PluginCall call) {
         JSObject r = new JSObject();
         r.put("available", SpeechRecognizer.isRecognitionAvailable(getContext()));
+        call.resolve(r);
+    }
+
+    /** Everything the mic check in Settings needs to explain what works on this tablet. */
+    @PluginMethod
+    public void micStatus(PluginCall call) {
+        Context ctx = getContext();
+        JSObject r = new JSObject();
+        r.put("permission", String.valueOf(getPermissionState("microphone")).toLowerCase());
+        r.put("speech", SpeechRecognizer.isRecognitionAvailable(ctx));
+        StringBuilder names = new StringBuilder();
+        try {
+            List<ResolveInfo> found = ctx.getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
+            for (ResolveInfo ri : found) {
+                if (names.length() > 0) names.append(", ");
+                names.append(ri.serviceInfo.packageName);
+            }
+        } catch (Exception ignored) {}
+        r.put("services", names.toString());
+        boolean voiceApp = false;
+        try {
+            voiceApp = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(ctx.getPackageManager()) != null;
+        } catch (Exception ignored) {}
+        r.put("voiceApp", voiceApp);
+        r.put("maker", Build.MANUFACTURER);
+        r.put("model", Build.MODEL);
+        r.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         call.resolve(r);
     }
 
@@ -121,25 +156,35 @@ public class WidgetBridge extends Plugin {
         else call.reject("not_granted");
     }
 
-    @SuppressWarnings("deprecation")
     private void beginRecording(PluginCall call) {
         try {
-            releaseRecorder();
-            recordFile = new File(getContext().getCacheDir(), "explain-" + System.currentTimeMillis() + ".m4a");
-            recorder = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(getContext()) : new MediaRecorder();
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            recorder.setAudioEncodingBitRate(64000);
-            recorder.setAudioSamplingRate(44100);
-            recorder.setOutputFile(recordFile.getAbsolutePath());
-            recorder.prepare();
-            recorder.start();
+            prepareRecorder(16000, 32000);
             call.resolve();
-        } catch (Exception e) {
-            releaseRecorder();
-            call.reject("record_failed: " + e.getMessage());
+        } catch (Exception first) {
+            try {
+                prepareRecorder(44100, 64000);
+                call.resolve();
+            } catch (Exception e) {
+                releaseRecorder();
+                call.reject("record_failed: " + e.getMessage());
+            }
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void prepareRecorder(int rate, int bits) throws Exception {
+        releaseRecorder();
+        recordFile = new File(getContext().getCacheDir(), "explain-" + System.currentTimeMillis() + ".m4a");
+        recorder = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(getContext()) : new MediaRecorder();
+        recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+        recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+        recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+        recorder.setAudioChannels(1);
+        recorder.setAudioEncodingBitRate(bits);
+        recorder.setAudioSamplingRate(rate);
+        recorder.setOutputFile(recordFile.getAbsolutePath());
+        recorder.prepare();
+        recorder.start();
     }
 
     /** Stops recording and returns the audio as base64 so the page can play it back. */
@@ -230,40 +275,85 @@ public class WidgetBridge extends Plugin {
 
     private void startListening(final PluginCall call) {
         final String lang = call.getString("lang", "en-US");
+        final AtomicBoolean done = new AtomicBoolean(false);
+        final AtomicBoolean ready = new AtomicBoolean(false);
         getActivity().runOnUiThread(() -> {
             try {
-                if (recognizer != null) recognizer.destroy();
-                recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
-                recognizer.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle b) {}
-                    @Override public void onBeginningOfSpeech() {}
+                if (recognizer != null) {
+                    try { recognizer.destroy(); } catch (Exception ignored) {}
+                }
+                final SpeechRecognizer me = SpeechRecognizer.createSpeechRecognizer(getContext());
+                recognizer = me;
+                me.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle b) { ready.set(true); }
+                    @Override public void onBeginningOfSpeech() { ready.set(true); }
                     @Override public void onRmsChanged(float v) {}
                     @Override public void onBufferReceived(byte[] b) {}
                     @Override public void onEndOfSpeech() {}
                     @Override public void onPartialResults(Bundle b) {}
                     @Override public void onEvent(int t, Bundle b) {}
                     @Override public void onError(int error) {
-                        JSObject r = new JSObject();
-                        r.put("text", "");
-                        r.put("error", error);
-                        call.resolve(r);
+                        settle(call, done, "", error, errorName(error));
                     }
                     @Override public void onResults(Bundle results) {
                         ArrayList<String> list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                        JSObject r = new JSObject();
-                        r.put("text", list != null && !list.isEmpty() ? list.get(0) : "");
-                        call.resolve(r);
+                        settle(call, done, list != null && !list.isEmpty() ? list.get(0) : "", 0, null);
                     }
                 });
                 Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getContext().getPackageName());
                 intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-                recognizer.startListening(intent);
+                me.startListening(intent);
+                // Some tablets (often ones without Google services) accept the request and then never answer.
+                uiHandler.postDelayed(() -> {
+                    if (!ready.get() && !done.get()) {
+                        try { me.cancel(); me.destroy(); } catch (Exception ignored) {}
+                        if (recognizer == me) recognizer = null;
+                        settle(call, done, "", -1, "no answer from the speech service");
+                    }
+                }, 7000);
+                uiHandler.postDelayed(() -> {
+                    if (!done.get()) {
+                        try { me.cancel(); } catch (Exception ignored) {}
+                        settle(call, done, "", -2, "the speech service stopped answering");
+                    }
+                }, 70000);
             } catch (Exception e) {
-                call.reject("speech_failed: " + e.getMessage());
+                if (done.compareAndSet(false, true)) call.reject("speech_failed: " + e.getMessage());
             }
         });
+    }
+
+    private static void settle(PluginCall call, AtomicBoolean done, String text, int error, String reason) {
+        if (!done.compareAndSet(false, true)) return;
+        JSObject r = new JSObject();
+        r.put("text", text);
+        if (error != 0) {
+            r.put("error", error);
+            r.put("reason", reason);
+        }
+        call.resolve(r);
+    }
+
+    private static String errorName(int e) {
+        switch (e) {
+            case 1: return "network timeout";
+            case 2: return "network error";
+            case 3: return "audio error";
+            case 4: return "server error";
+            case 5: return "client error";
+            case 6: return "no speech";
+            case 7: return "no match";
+            case 8: return "speech service busy";
+            case 9: return "speech service has no mic permission";
+            case 10: return "too many requests";
+            case 11: return "server disconnected";
+            case 12: return "language not supported";
+            case 13: return "language unavailable";
+            default: return "code " + e;
+        }
     }
 
     @PluginMethod

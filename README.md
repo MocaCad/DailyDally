@@ -1,6 +1,6 @@
 # DailyDally 98
 
-A Duolingo-style learning path in a Windows 98 skin: 75 short lessons for Python, JavaScript, HTML, CSS, Git and building with AI. It has Bro Code videos cued to the right chapter, a Jupyter-style Python notebook that runs in the app, quick quizzes that change every time, streaks and XP, an AI planner, a stylus journal, draggable windows, wallpapers and a dark mode.
+A Duolingo-style learning path in a Windows 98 skin: 75 short lessons for Python, JavaScript, HTML, CSS, Git and building with AI. It has a mic that turns your spoken explanation into text, even offline, Bro Code videos cued to the right chapter, a Jupyter-style Python notebook that runs in the app, quick quizzes that change every time, streaks and XP, an AI planner, a stylus journal, draggable windows, wallpapers and a dark mode.
 
 **Use it in a browser (computers, tablets, phones):** https://mocacad.github.io/DailyDally/
 
@@ -15,7 +15,8 @@ Every push to `main` builds a new APK (`.github/workflows/build-apk.yml`) and re
 
 ## What's inside
 - `www/`: the app itself (one HTML file, plus manifest, service worker and icons)
-- `native/`: the Android home-screen widgets (large and small) and the bridge that feeds them
+- `native/`: the Android home-screen widgets (large and small), the bridge that feeds them, and the build scripts that bundle Python and speech-to-text
+- `www/stt/`: offline speech-to-text for the "Say it out loud" step. The build adds OpenAI's Whisper tiny.en model (MIT licence) running on [transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0) and ONNX Runtime (MIT), so the mic works on tablets without Google's speech service
 - `assets/icon.png`: the Pix app icon
 - `capacitor.config.json`: wraps the web app as an Android app with Capacitor
 
