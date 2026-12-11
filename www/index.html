@@ -87,9 +87,9 @@ pre.code{background:var(--field);box-shadow:var(--sunk);padding:14px 16px;overfl
 
 /* desktop */
 #desk{position:fixed;inset:0 0 var(--tb) 0;display:flex}
-.dicons{width:104px;flex:none;display:flex;flex-direction:column;gap:6px;padding:12px 6px;overflow:auto}
-.dicon{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:6px 2px;cursor:pointer;color:#fff;font:15px/1.15 var(--ui);text-align:center}
-.dicon .px{width:44px;height:44px}
+.dicons{width:104px;flex:none;display:flex;flex-direction:column;gap:2px;padding:8px 6px;overflow:auto}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 2px;cursor:pointer;color:#fff;font:15px/1.15 var(--ui);text-align:center}
+.dicon .px{width:38px;height:38px}
 .dicon em{font-style:normal;padding:1px 3px;text-shadow:1px 1px 0 #000}
 .dicon:active em,.dicon:focus-visible em{background:var(--navy);outline:1px dotted #fff}
 .dicon:active .px{filter:sepia(1) hue-rotate(190deg) saturate(3) brightness(.7)}
@@ -229,7 +229,7 @@ section.view.win{flex-direction:column}
 .fb .ico{width:40px;height:40px;display:grid;place-items:center;font-size:22px;flex:none}
 .fb strong{font:700 19px var(--ui);display:block}
 .fb p{margin:2px 0 0;font-size:14.5px}
-.done-screen{text-align:center;padding-top:16px}
+.done-screen{text-align:center;padding-top:16px}.done-screen .px{margin:0 auto}
 .done-screen h2{font-size:30px;color:var(--kick)}
 .tiles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0}
 .tile{min-width:140px;background:var(--face);box-shadow:var(--raise);padding:4px}
@@ -428,6 +428,13 @@ details summary{cursor:pointer;font:14px var(--ui);margin-top:8px}
   <div class="menubar"><button class="btn pri" id="weRun">▶ Run</button><button class="btn" id="weExport">💾 Export .html</button><button class="btn" id="wePush">⬆ Save to JUMBO</button><button class="btn" id="weProj">📁 Projects</button><button class="btn" id="weBackLesson" hidden>📘 Back to lesson</button></div>
   <div class="webed"><textarea id="weSrc" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="HTML, CSS and JavaScript"></textarea><iframe id="weOut" title="Preview" sandbox="allow-scripts allow-modals"></iframe></div>
   <div class="statusbar"><span>HTML, CSS and JavaScript in one file. Tap Run to see it.</span><span class="fit" id="weSaved">Saved</span></div>
+</section>
+
+<section class="view win" id="practice">
+  <div class="title"><span data-i98="quiz"></span><b>Practice</b><span class="tb"><button class="tbtn" data-close aria-label="Close">✕</button></span></div>
+  <div class="menubar" id="pracModes"></div>
+  <div class="wbody"><div id="pracBody"></div></div>
+  <div class="statusbar"><span id="pracStat">Today: 0 quizzes</span><span class="fit">+10 XP a quiz, up to 3 a day</span></div>
 </section>
 
 <section class="view win" id="morepy">
@@ -712,7 +719,7 @@ function streak(){const days=activeDays();let s=0,d=today();if(!days.has(iso(d))
   sorted.forEach(x=>{const t=d0(x);let ok=!!prev;if(prev){for(let g=addD(prev,1);g<t;g=addD(g,1))if(!isFreeze(g)){ok=false;break}}run=ok?run+1:1;best=Math.max(best,run);prev=t});
   return {s,best:Math.max(best,s)}}
 const doneToday=()=>activeDays().has(iso(today()));
-function xpByDay(){const m={};ALL.forEach(t=>{const v=S.done[t.id];if(typeof v==="string")m[v]=(m[v]||0)+t.mins});Object.entries(S.bonus||{}).forEach(([k,v])=>{if(typeof v==="string")m[v]=(m[v]||0)+(k.startsWith("d")?30:15)});return m}
+function xpByDay(){const m={};ALL.forEach(t=>{const v=S.done[t.id];if(typeof v==="string")m[v]=(m[v]||0)+t.mins});Object.entries(S.bonus||{}).forEach(([k,v])=>{if(typeof v==="string")m[v]=(m[v]||0)+(k.startsWith("d")?30:15)});Object.entries(S.prac||{}).forEach(([k,v])=>{m[k]=(m[k]||0)+Math.min(3,(v&&v.n)||0)*10});return m}
 const xpTotal=()=>Object.values(xpByDay()).reduce((a,b)=>a+b,0);
 const mondayOf=d=>addD(d,-((d.getDay()+6)%7));
 function xpWeeks(){const m={};Object.entries(xpByDay()).forEach(([k,v])=>{const w=iso(mondayOf(d0(k)));m[w]=(m[w]||0)+v});return m}
@@ -730,17 +737,17 @@ const NAGS=["Your streak dies at midnight. Pix is watching.","One lesson. That's
 function renderToday(){
   const el=$("#today"),st=streak().s,done=doneToday(),t=today(),q=nextLesson();
   let cls,face,title,body,btn="";
-  if(inPause(t)){cls="calm";face="sleep";title=`Paused until ${fmt(addD(d0(S.pTo),1))}`;body=`Streak frozen at 🔥 ${st}. Pix is napping. Good luck in your exams.`}
+  if(inPause(t)){cls="calm";face="sleep";title=`Paused until ${fmt(addD(d0(S.pTo),1))}`;body=done?`You studied on your break. Nice. Streak 🔥 ${st}.`:`Nothing is due and your streak is frozen at 🔥 ${st}. Lessons are still open if you want one: they count for XP and your streak.`;if(done)face="happy"}
   else if(!q){cls="safe";face="happy jump";title="Path complete!";body=`All ${ALL.length} lessons done. You built this.`}
   else if(done){cls="safe";face="happy";title=`Streak safe 🔥 ${st}`;body="Today's done. Another lesson only adds XP."}
   else if(t<d0(S.start)){cls="calm";face="";title=`The path starts ${fmt(d0(S.start))}`;body="Want a head start? Lesson 1 is open."}
   else if(!isStudy(t)){cls="calm";face="";title=`${t.toLocaleDateString(undefined,{weekday:"long"})}: rest day`;body="No lesson planned today, and your streak is safe. Doing one anyway still earns XP."}
   else{cls="risk";face="mad";title=st>0?`Your ${st}-day streak is at risk!`:"Start your streak today";body=`${NAGS[Math.floor(t/DAY)%NAGS.length]} <span class="clock">${untilMidnight()}</span> left.`}
-  if(q&&inPause(t))btn=`<div class="lessonbox"><div class="ev" style="margin:0 0 4px">Next up after the break · ${dueText(q)}</div><b>${esc(q.text)}</b>${VMAP[q.id]?`<div class="ev">📺 ${esc(VMAP[q.id][3])}</div>`:""}</div>`;
-  if(q&&!inPause(t))btn=`<div class="lessonbox"><div class="ev" style="margin:0 0 4px">Unit ${q.phase+1} · Lesson ${q.n+1} · ${dueText(q)}</div><b>${esc(q.text)}</b><div class="ev">⏱ ${q.mins} min · +${q.mins} XP${VMAP[q.id]?" · 📺 video inside":""}</div></div><div class="controls"><button class="big" id="goBtn">${done?"Keep going":"Start lesson"}</button></div>`;
+  if(q&&inPause(t))btn=`<div class="lessonbox"><div class="ev" style="margin:0 0 4px">Next lesson · ${dueText(q)}</div><b>${esc(q.text)}</b>${VMAP[q.id]?`<div class="ev">📺 ${esc(VMAP[q.id][3])}</div>`:""}</div><div class="controls"><button class="big" id="goBtn">Study anyway</button><button class="btn" id="pracBtn">🎯 Quick quiz</button></div>`;
+  if(q&&!inPause(t))btn=`<div class="lessonbox"><div class="ev" style="margin:0 0 4px">Unit ${q.phase+1} · Lesson ${q.n+1} · ${dueText(q)}</div><b>${esc(q.text)}</b><div class="ev">⏱ ${q.mins} min · +${q.mins} XP${VMAP[q.id]?" · 📺 video inside":""}</div></div><div class="controls"><button class="big" id="goBtn">${done?"Keep going":"Start lesson"}</button><button class="btn" id="pracBtn">🎯 Quick quiz</button></div>`;
   el.className="today "+cls;
   el.innerHTML=`<div class="row">${pix(face,78)}<div><h3>${title}</h3><p class="ev" style="margin:4px 0 0">${body}</p></div></div>${btn}`;
-  const b=$("#goBtn");if(b)b.onclick=()=>startLesson(q);
+  const b=$("#goBtn");if(b)b.onclick=()=>startLesson(q);const pb=$("#pracBtn");if(pb)pb.onclick=()=>show("practice");
 }
 function renderGoal(){
   const done=doneToday(),C=2*Math.PI*30;
@@ -781,8 +788,7 @@ function renderPath(){
 let LV=null;
 const STEPS=["learn","do","check","say","done"];
 function startLesson(t){
-  if(inPause(today())&&!isDone(t)){toast("💤 The path is paused for your exams");return}
-  LV={t,step:0,ticks:new Set(),pick:null,state:"idle",review:isDone(t),tries:0};
+    LV={t,step:0,ticks:new Set(),pick:null,state:"idle",review:isDone(t),tries:0};
   $("#lv").classList.add("on");document.body.style.overflow="hidden";renderStep();
 }
 function closeLesson(){MIC.stop();$("#lv").classList.remove("on");document.body.style.overflow="";LV=null;renderAll()}
@@ -1121,6 +1127,7 @@ const G98={
  web:["................",".....KKKKKK.....","...KKBBLLBBKK...","..KBBLLLLBBBBK..","..KBLLLLLLBBBK..",".KBBBLLLLBBBBBK.",".KBBBBLLBBBLLBK.",".KBBBBBBBBLLLBK.",".KBBBBBBBLLLLBK.",".KBBBLLBBBLLBBK.","..KBLLLLBBBBBK..","..KBBLLLBBBBBK..","...KKBBBBBBKK...",".....KKKKKK.....","................","................"],
  fire:["................",".......R........","......RR........",".....RRR...R....","....RRFRR..RR...","....RFFRR.RRR...","...RRFFFRRRFR...","...RFFYFFRFFR...","..RRFYYYFFFFRR..","..RFFYYYYFYFFR..","..RFYYWWYYYYFR..","..RFYWWWWYYYFR..","..RFFYWWWYYFFR..","...RFFYYYYFFR...","....RRFFFFRR....","......RRRR......"],
  star:["................",".........KKKK...","........KYYYK...",".......KYYYK....","......KYYYK.....",".....KYYYKKKK...","....KYYYYYYYK...","...KKKKYYYYK....","......KYYYK.....",".....KYYYK......","....KYYK........","...KYYK.........","...KYK..........","...KK...........","................","................"],
+ quiz:["..KKKKKKKKKK....","..KWWWWWWWWKK...","..KWWWWWWWWKWK..","..KWWWRRRWWKKKK.","..KWWRRWRRWWWWK.","..KWWWWWRRWWWWK.","..KWWWWRRWWWWWK.","..KWWWWRRWWWWWK.","..KWWWWWWWWWWWK.","..KWWWWRRWWWWWK.","..KWWWWWWWWWWWK.","..KWLWWWWWWWWWK.","..KWLLWWWWWWWWK.","..KWWWWWWWWWWWK.","..KKKKKKKKKKKKK.","................"],
  video:["................",".KKKKKKKKKKKKKK.",".KWKWKWKWKWKWKK.",".KKKKKKKKKKKKKK.",".KCCCCCCCCCCCCK.",".KCCCCKCCCCCCCK.",".KCCCCKKCCCCCCK.",".KCCCCKKKCCCCCK.",".KCCCCKKCCCCCCK.",".KCCCCKCCCCCCCK.",".KCCCCCCCCCCCCK.",".KKKKKKKKKKKKKK.",".KWKWKWKWKWKWKK.",".KKKKKKKKKKKKKK.","................","................"]};
 const A98={py:["book",{N:"P"}],lesson:["book",{N:"M"}],help:["book",{N:"T"}],kit:["set",{}]};
 const PIXG=["....YYYY....","..YYYYYYYY..",".YYYYYYYYYY.",".YYKKYYKKYY.",".YYKWYYKWYY.",".YYKKYYKKYY.",".YYYYYYYYYY.",".YYKYYYYKYY.",".YYYKKKKYYY.",".YYYYYYYYYY.","..OYYYYYYO..","....OOOO...."];
@@ -1135,7 +1142,7 @@ function pixSVG(face,size){let g=[...PIXG],sw=null;
   return gridSVG(g,size,sw,"pix "+(face||""))}
 function hydrate98(root){(root||document).querySelectorAll("[data-i98]").forEach(e=>{const n=e.dataset.i98,s=+(e.dataset.s||20);e.outerHTML=n==="pix"?pixSVG("",s):i98(n,s)})}
 
-const VIEWS={home:["Desktop","win"],learn:["Path","path"],nb:["Notebook","nb"],proj:["My Projects","folder"],webed:["Web page","web"],morepy:["Python+","py"],prog:["Progress","chart"],plan:["AI planner","plan"],journal:["Journal","jour"],more:["Control Panel","set"]};
+const VIEWS={home:["Desktop","win"],learn:["Path","path"],practice:["Practice","quiz"],nb:["Notebook","nb"],proj:["My Projects","folder"],webed:["Web page","web"],morepy:["Python+","py"],prog:["Progress","chart"],plan:["AI planner","plan"],journal:["Journal","jour"],more:["Control Panel","set"]};
 let VIEW="home";
 function show(v,sub){if(!VIEWS[v])v="home";hap(8);toggleStart(false);VIEW=v;
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id===v));
@@ -1143,6 +1150,7 @@ function show(v,sub){if(!VIEWS[v])v="home";hap(8);toggleStart(false);VIEW=v;
   if(v==="more"&&sub){const b=document.querySelector(`.subtabs [data-s="${sub}"]`);if(b)b.click()}
   if(v==="learn")setTimeout(()=>{const n=document.querySelector(".node.current");if(n)n.scrollIntoView({block:"center"})},60);
   if(v==="proj")renderProjects();
+  if(v==="practice"&&!PR.mode)newQuiz();
   if(v==="journal"&&J.page)redraw();
   renderTasks()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show("home"));
@@ -1150,14 +1158,14 @@ function toggleStart(open){const m=$("#startMenu"),b=$("#startMenuBtn");if(!m)re
 $("#startMenuBtn").onclick=e=>{e.stopPropagation();toggleStart()};
 document.addEventListener("pointerdown",e=>{const m=$("#startMenu");if(!m.hidden&&!m.contains(e.target)&&!$("#startMenuBtn").contains(e.target))toggleStart(false)});
 (function buildChrome(){
-  const SM=[["learn","Path"],["nb","Notebook"],["proj","My Projects"],["morepy","Python+"],["journal","Journal"],["prog","Progress"],["plan","AI planner"],"-",["more","Control Panel","set"],["more","Tablet kit","kit"],["more","AI rules","rules","help"],"-",["home","Desktop"]];
+  const SM=[["learn","Path"],["practice","Practice"],["nb","Notebook"],["proj","My Projects"],["morepy","Python+"],["journal","Journal"],["prog","Progress"],["plan","AI planner"],"-",["more","Control Panel","set"],["more","Tablet kit","kit"],["more","AI rules","rules","help"],"-",["home","Desktop"]];
   $("#smItems").innerHTML=SM.map(x=>x==="-"?"<hr>":`<button role="menuitem" data-v="${x[0]}" data-sub="${x[2]||""}">${i98(x[3]||(x[2]==="kit"?"kit":VIEWS[x[0]][1]),30)}<span>${esc(x[1])}</span></button>`).join("")+(window.Capacitor?`<hr><button role="menuitem" id="smExit">${pixSVG("sleep",30)}<span>Exit DailyDally…</span></button>`:"");
   $("#smItems").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v,b.dataset.sub));
   const ex=$("#smExit");if(ex)ex.onclick=()=>{const C=native();if(C)C.nativePromise("WidgetBridge","exitApp",{}).catch(()=>{})};
-  const DI=[["learn","Path"],["nb","Notebook"],["proj","My Projects"],["morepy","Python+"],["journal","Journal"],["plan","Planner"],["prog","Progress"],["more","Control Panel"]];
+  const DI=[["learn","Path"],["practice","Practice"],["nb","Notebook"],["proj","My Projects"],["morepy","Python+"],["journal","Journal"],["plan","Planner"],["prog","Progress"],["more","Control Panel"]];
   $("#dicons").innerHTML=DI.map(([v,n])=>`<button class="dicon" data-v="${v}">${i98(VIEWS[v][1],44)}<em>${n}</em></button>`).join("");
   $("#dicons").querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.v));
-  $("#qlaunch").innerHTML=[["home","Show desktop"],["learn","Path"],["nb","Notebook"],["proj","My Projects"]].map(([v,n])=>`<button data-v="${v}" title="${n}" aria-label="${n}">${i98(VIEWS[v][1],24)}</button>`).join("");
+  $("#qlaunch").innerHTML=[["home","Show desktop"],["learn","Path"],["practice","Practice"],["nb","Notebook"],["proj","My Projects"]].map(([v,n])=>`<button data-v="${v}" title="${n}" aria-label="${n}">${i98(VIEWS[v][1],24)}</button>`).join("");
   $("#qlaunch").querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.v));
   hydrate98();
 })();
@@ -1530,6 +1538,143 @@ $("#ghSaveBtn").onclick=()=>{const c=ghCfg(),repo=$("#ghRepo").value.trim().repl
   if(repo)c.repo=repo;if(tok&&!/^•+$/.test(tok))c.token=tok;ghStore(c);renderGh();toast("GitHub settings saved")};
 $("#ghTest").onclick=async()=>{$("#ghMsg").textContent="Checking…";try{const r=await gh("");$("#ghMsg").textContent=`Connected to ${r.full_name} ✓${r.permissions&&r.permissions.push===false?" (read-only: give the token Contents: Read and write)":""}`}catch(e){$("#ghMsg").textContent=e.message}};
 renderGh();
+
+
+/* ================= PRACTICE: short quizzes, fresh every time ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pyL=a=>"["+a.map(x=>typeof x==="string"?`'${x}'`:String(x)).join(", ")+"]";
+const pyF=x=>Number.isInteger(x)?x+".0":String(x);
+const WORDS=["python","physics","lahore","matepad","homework","notebook","gravity","vector","stylus","scanner","tablet","rocket"];
+const NAMES=["ali","sara","zain","hina","omar","ayesha"];
+const nonEmpty=(s,alt)=>s===""?alt:s;
+/* each generator returns [topic, code, answer, [wrong answers], why]. Answers are what Python prints. */
+const GEN=[
+ ()=>{let a=rnd(11,59),b=rnd(3,9);if(a%b===0)a++;const q=Math.floor(a/b),r=a%b;
+   return ["Operators",`print(${a} // ${b}, ${a} % ${b})`,`${q} ${r}`,[`${r} ${q}`,`${q+1} ${r}`,`${q} ${b-r}`,`${(a/b).toFixed(1)} ${r}`],`// divides and rounds down, % gives the remainder: ${a} = ${b} × ${q} + ${r}.`]},
+ ()=>{const b=pick([2,4,5,8]);let a=rnd(5,40);const v=a/b;
+   return ["Operators",`print(${a} / ${b})`,pyF(v),[String(Math.floor(v)),pyF(Math.floor(v)),String(a%b),pyF(v+1)],`In Python 3, / always gives a float, even when it divides exactly.`]},
+ ()=>{const a=rnd(2,4),b=rnd(2,3),c=rnd(2,9);const v=c+a**b*2;
+   return ["Operators",`print(${c} + ${a} ** ${b} * 2)`,String(v),[String((c+a**b)*2),String(c+a*b*2),String(c+a**(b*2)),String(v+2)],`** goes first (${a}**${b} = ${a**b}), then *, then +.`]},
+ ()=>{const s=pick(WORDS),i=rnd(0,2),j=rnd(i+2,Math.min(s.length,i+5));
+   return ["Strings",`word = "${s}"\nprint(word[${i}:${j}])`,s.slice(i,j),[s.slice(i,j+1),s.slice(i+1,j+1),nonEmpty(s.slice(i+1,j),s.slice(0,j)),s.slice(i,j-1)||s.slice(0,i+1)],`A slice [${i}:${j}] starts at index ${i} and stops before index ${j}. Indexes start at 0.`]},
+ ()=>{const s=pick(WORDS),r=[...s].reverse().join("");
+   return ["Strings",`word = "${s}"\nprint(word[::-1])`,r,[s,r.slice(1),s.slice(1),r.toUpperCase()],`[::-1] steps backwards through the whole string, so it comes out reversed.`]},
+ ()=>{const s=pick(WORDS),k=rnd(1,3);
+   return ["Strings",`word = "${s}"\nprint(word[-${k}])`,s[s.length-k],[s[k],s[k-1],s[s.length-k-1],s[0]],`Negative indexes count from the end: -1 is the last letter, -${k} is ${k} from the end.`]},
+ ()=>{const s=pick(WORDS),ch=pick([...new Set(s)]),n=[...s].filter(c=>c===ch).length;
+   return ["Strings",`word = "${s}"\nprint(len(word), word.count("${ch}"))`,`${s.length} ${n}`,[`${s.length-1} ${n}`,`${s.length} ${n+1}`,`${n} ${s.length}`,`${s.length+1} ${n}`],`len counts every character (${s.length}); count finds how many times "${ch}" appears (${n}).`]},
+ ()=>{const s=pick(WORDS),ch=pick([...new Set(s)]),to=ch==="o"?"a":"o",r=s.split(ch).join(to);
+   return ["Strings",`word = "${s}"\nprint(word.replace("${ch}", "${to}").upper())`,r.toUpperCase(),[r,s.toUpperCase(),s.replace(ch,to).toUpperCase()===r.toUpperCase()?r.toUpperCase().split("").reverse().join(""):s.replace(ch,to).toUpperCase(),"Error"],`replace swaps every "${ch}" for "${to}", then upper() makes it capitals.`]},
+ ()=>{const s=pick(WORDS),ch=pick(["a","e","o","t","z"]),i=s.indexOf(ch);
+   return ["Strings",`word = "${s}"\nprint(word.find("${ch}"))`,String(i),i<0?["0","None","Error",String(s.length)]:[String(i+1),String(i-1<0?s.length:i-1),"-1",String(s.lastIndexOf(ch)===i?s.length:s.lastIndexOf(ch))],i<0?`"${ch}" isn't in "${s}", so find gives -1 (no error).`:`find gives the index of the first "${ch}", counting from 0.`]},
+ ()=>{const n=[...Array(rnd(4,5))].map(()=>rnd(1,20)),x=rnd(1,30);
+   return ["Lists",`nums = ${pyL(n)}\nnums.append(${x})\nprint(len(nums), nums[-1])`,`${n.length+1} ${x}`,[`${n.length} ${x}`,`${n.length+1} ${n[n.length-1]}`,`${n.length} ${n[n.length-1]}`,`${n.length+1} ${n[0]}`],`append adds ${x} to the end, so there are ${n.length+1} items and the last one is ${x}.`]},
+ ()=>{const n=[...Array(5)].map(()=>rnd(1,20)),i=rnd(0,2),j=i+rnd(2,3);
+   return ["Lists",`nums = ${pyL(n)}\nprint(nums[${i}:${j}])`,pyL(n.slice(i,j)),[pyL(n.slice(i,j+1)),pyL(n.slice(i+1,j+1)),pyL(n.slice(i+1,j)),pyL(n.slice(0,j))],`List slices work like string slices: from index ${i} up to, not including, ${j}.`]},
+ ()=>{const n=[...Array(5)].map(()=>rnd(1,20)),s=n.reduce((a,b)=>a+b,0),mx=Math.max(...n);
+   return ["Lists",`nums = ${pyL(n)}\nprint(sum(nums) - max(nums))`,String(s-mx),[String(s),String(s-Math.min(...n)),String(mx),String(s-mx+1)],`sum is ${s}, max is ${mx}, so ${s} - ${mx} = ${s-mx}.`]},
+ ()=>{const n=[...Array(4)].map(()=>rnd(1,20)),r=n.slice(1);
+   return ["Lists",`nums = ${pyL(n)}\nnums.pop(0)\nprint(nums)`,pyL(r),[pyL(n.slice(0,-1)),pyL(n),String(n[0]),pyL(n.slice(2))],`pop(0) removes the item at index 0 (${n[0]}).`]},
+ ()=>{const a=rnd(1,5),b=a+rnd(3,6);let s=0;for(let i=a;i<b;i++)s+=i;
+   return ["Loops",`total = 0\nfor i in range(${a}, ${b}):\n    total += i\nprint(total)`,String(s),[String(s+b),String(s-a+b),String(b-a),String(s-a)],`range(${a}, ${b}) gives ${a} up to ${b-1} (not ${b}). Their sum is ${s}.`]},
+ ()=>{const a=rnd(0,4),c=rnd(2,4),b=a+c*rnd(2,4)+rnd(0,1),r=[];for(let i=a;i<b;i+=c)r.push(i);const r2=[...r];if(r2[r2.length-1]+c<=b)r2.push(r2[r2.length-1]+c);else r2.push(b);
+   return ["Loops",`print(list(range(${a}, ${b}, ${c})))`,pyL(r),[pyL(r2),pyL(r.map(x=>x+c)),pyL(r.slice(1)),pyL(r.map(x=>x+1))],`Start at ${a}, add ${c} each time, and stop before reaching ${b}.`]},
+ ()=>{const n=rnd(3,5),r=[...Array(n).keys()].join(" ");
+   return ["Loops",`for i in range(${n}):\n    print(i, end=" ")`,r,[[...Array(n)].map((_,i)=>i+1).join(" "),[...Array(n+1).keys()].join(" "),[...Array(n).keys()].join(""),String(n)],`range(${n}) counts 0 to ${n-1}; end=" " keeps them on one line.`]},
+ ()=>{const a=rnd(9,70);let n=a,s=0;while(n>1){n=Math.floor(n/2);s++}
+   return ["Loops",`n = ${a}\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\nprint(steps)`,String(s),[String(s+1),String(s-1),String(Math.floor(a/2)),"0"],`n halves each time (${a} → … → 1). That takes ${s} steps.`]},
+ ()=>{const x=rnd(1,20),r=x>10&&x%2===0?"A":x>10?"B":x%2===0?"C":"D";
+   return ["Conditionals",`x = ${x}\nif x > 10 and x % 2 == 0:\n    print("A")\nelif x > 10:\n    print("B")\nelif x % 2 == 0:\n    print("C")\nelse:\n    print("D")`,r,["A","B","C","D"].filter(v=>v!==r),`${x} is ${x>10?"more than 10":"not more than 10"} and ${x%2===0?"even":"odd"}. Only the first true branch runs.`]},
+ ()=>{const a=rnd(1,9),b=rnd(1,9),c=rnd(1,9);const forms=[[`${a} > ${b} or ${a} == ${c}`,a>b||a===c],[`not ${a} < ${b}`,!(a<b)],[`${a} > ${b} and ${b} > ${c}`,a>b&&b>c],[`${a} + ${b} == ${c} or ${b} != ${c}`,a+b===c||b!==c]];const [e,v]=pick(forms);
+   return ["Conditionals",`print(${e})`,v?"True":"False",[v?"False":"True","Error","None",v?"1":"0"],`Work out each comparison to True or False, then apply and / or / not.`]},
+ ()=>{const i=rnd(1,99),d=String(rnd(0,99)).padStart(2,"0"),t=rnd(1,4),x=`${i}.${d}${t}`,v=(+x).toFixed(2);
+   return ["Strings",`x = ${x}\nprint(f"{x:.2f}")`,v,[(+x).toFixed(1),x,(+v+0.01).toFixed(2),String(Math.round(+x))],`:.2f shows exactly 2 decimal places, rounded.`]},
+ ()=>{const k=pick([0,1,2,3,4]);const set=[
+   ["Types",`print("7" * 3)`,"777",["21","7 7 7","Error"],`A string times a number repeats the string.`],
+   ["Types",`print(int("12") + 3)`,"15",["123","Error","12 3"],`int("12") turns the text into the number 12, then 12 + 3 = 15.`],
+   ["Types",`print(str(12) + "3")`,"123",["15","Error","12 3"],`str(12) is text, and + joins two pieces of text together.`],
+   ["Types",`print(type(9 / 3).__name__)`,"float",["int","str","bool"],`/ always makes a float (3.0), even when it divides exactly.`],
+   ["Types",`print("5" + 5)`,"TypeError",["55","10","5 5"],`Python won't add text and a number. You'd need str(5) or int("5").`]];return set[k]},
+ ()=>{const [n1,n2,n3,n4]=shuf(NAMES),a=rnd(12,17),b=rnd(12,17),c=rnd(12,17);
+   return ["Dictionaries",`ages = {"${n1}": ${a}, "${n2}": ${b}}\nages["${n3}"] = ${c}\nprint(len(ages), ages.get("${n4}", 0))`,"3 0",["2 0","3 None","KeyError","3 "+c],`Adding "${n3}" makes 3 keys. get() returns the default 0 because "${n4}" isn't there.`]},
+ ()=>{const n=rnd(4,6);
+   return ["Comprehensions",`print([x * x for x in range(${n})])`,pyL([...Array(n).keys()].map(x=>x*x)),[pyL([...Array(n)].map((_,i)=>(i+1)*(i+1))),pyL([...Array(n).keys()].map(x=>x*2)),pyL([...Array(n+1).keys()].map(x=>x*x)),String([...Array(n).keys()].reduce((a,x)=>a+x*x,0))],`It squares each number from range(${n}), which is 0 to ${n-1}.`]},
+ ()=>{const n=[...Array(6)].map(()=>rnd(1,20)),ev=n.filter(x=>x%2===0);
+   return ["Comprehensions",`nums = ${pyL(n)}\nprint([x for x in nums if x % 2 == 0])`,pyL(ev),[pyL(n.filter(x=>x%2)),pyL(ev.map(x=>x*2)),String(ev.length),pyL(n)],`It keeps only the even numbers, in their original order.`]},
+ ()=>{const d=rnd(2,4),x=rnd(2,6),y=rnd(2,6);
+   return ["Functions",`def f(a, b=${d}):\n    return a * b + 1\n\nprint(f(${x}), f(${x}, ${y}))`,`${x*d+1} ${x*y+1}`,[`${x*d} ${x*y}`,`${x*y+1} ${x*d+1}`,`${x*d+1} ${x*d+1}`,`${x+d+1} ${x+y+1}`],`f(${x}) uses the default b=${d}; f(${x}, ${y}) replaces it with ${y}.`]},
+ ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]]);
+   return ["Maths with code",`import math\nprint(math.sqrt(${a}**2 + ${b}**2))`,pyF(c),[String(c),String(c*c),String(a+b),pyF(a+b)],`Pythagoras: √(${a*a} + ${b*b}) = √${c*c} = ${c}. sqrt always returns a float.`]},
+ ()=>{const v=rnd(2,6)*10,t=rnd(1,3),h=v*t-5*t*t;
+   return ["Maths with code",`v = ${v}   # launch speed, m/s\nt = ${t}    # time, s\nprint(v * t - 5 * t ** 2)`,String(h),[String(v*t-5*t),String((v*t-5*t)**2),String(v*t-10*t*t),String(v*t)],`Height = v·t − ½·g·t² with g = 10: ${v*t} − ${5*t*t} = ${h}.`]}
+];
+function genPy(){const [topic,code,ans,wr,why]=pick(GEN)();const o=[ans];wr.forEach(w=>{w=String(w);if(o.length<4&&w!==""&&!o.includes(w))o.push(w)});
+  for(const f of ["Error","None","0","1"])if(o.length<4&&!o.includes(f))o.push(f);
+  const so=shuf(o);return {src:"Python output",topic,q:"What does this print?",code,o:so,a:so.indexOf(ans),why}}
+function lessonQs(){const done=ALL.filter(t=>isDone(t)&&t.L.quiz);
+  return shuf(done).map(t=>{const z=t.L.quiz,idx=shuf(z.o.map((_,i)=>i));return {src:`Lesson ${t.n+1}`,topic:t.text,q:z.q,o:idx.map(i=>z.o[i]),a:idx.indexOf(z.a),why:z.why}})}
+const OTDB={comp:[18,"Computers"],math:[19,"Maths"],sci:[17,"Science"]};
+async function onlineQs(){
+  const sample=await getSample();
+  if(sample){nbPracMsg("Claude is writing 5 fresh questions for you…");
+    const done=ALL.filter(isDone).slice(-8).map(t=>t.text),next=(nextLesson()||ALL[0]).text;
+    const prompt=`Write 5 new multiple-choice practice questions for a 15-year-old in Pakistan learning Python (and some maths/physics with code) on a tablet.
+Lessons done recently: ${done.join("; ")||"none yet"}. Next lesson: ${next}.
+Mix: at least 3 "what does this code print?" questions with short Python code (under 6 lines), plus concept questions. Vary the topics every time. Make sure every answer is exactly right.
+Reply with ONLY a JSON array, no other text: [{"topic":"...","q":"question","code":"python code or empty string","o":["4 options"],"a":index of the right option (0-3),"why":"one-sentence explanation"}]`;
+    const r=await sample(prompt,{cache:false});const txt=(r&&r.text)||"";const m=txt.match(/\[[\s\S]*\]/);if(!m)throw new Error("Claude's reply wasn't a quiz");
+    const arr=JSON.parse(m[0]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).slice(0,5);
+    if(arr.length<3)throw new Error("Claude's quiz was incomplete");
+    return {qs:arr.map(x=>({src:"Claude (online)",topic:String(x.topic||"Python"),q:String(x.q),code:String(x.code||""),o:x.o.map(String),a:x.a,why:String(x.why||"")})),credit:"Written just now by Claude"}}
+  if(!navigator.onLine)throw new Error("You're offline");
+  const key=S.pracCat&&OTDB[S.pracCat]?S.pracCat:pick(Object.keys(OTDB)),[cat]=OTDB[key];
+  nbPracMsg("Fetching fresh questions…");
+  const res=await fetch(`https://opentdb.com/api.php?amount=5&category=${cat}&type=multiple&encode=url3986`);
+  const j=await res.json();if(j.response_code===5)throw new Error("Too many quizzes in a row. Wait 5 seconds and try again.");
+  if(!j.results||!j.results.length)throw new Error("No questions came back");
+  const dec=s=>decodeURIComponent(s);
+  return {qs:j.results.map(x=>{const o=shuf([x.correct_answer,...x.incorrect_answers].map(dec));const ans=dec(x.correct_answer);
+    return {src:dec(x.category).replace(/^Science: /,""),topic:`${dec(x.category)} · ${x.difficulty}`,q:dec(x.question),code:"",o,a:o.indexOf(ans),why:`The answer is ${ans}.`}}),credit:"Questions from Open Trivia Database (opentdb.com), CC BY-SA 4.0"}}
+const PR={mode:null,qs:[],i:0,pick:null,checked:false,score:0,credit:"",log:[]};
+const PMODES={online:["🌐 Online quiz","Fresh questions from the internet every time."],py:["🐍 Python output","Read the code, predict what it prints. New code every round."],lessons:["📚 My lessons","Questions from lessons you've finished, shuffled."],mix:["🎲 Mix","Python output plus your lessons. Works offline."]};
+function nbPracMsg(m){const b=$("#pracBody");if(b)b.innerHTML=`<div class="card" style="text-align:center;padding:30px">${pixSVG("",72)}<p>${esc(m)}</p></div>`}
+function renderPracBar(){const box=$("#pracModes");if(!box)return;const cur=S.pracMode||"online";
+  box.innerHTML=Object.entries(PMODES).map(([k,[l]])=>`<button class="btn" data-pm="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+
+    (cur==="online"&&!_sample?`<span class="sep"></span>${Object.entries(OTDB).map(([k,[,l]])=>`<button class="btn" data-pc="${k}" aria-pressed="${S.pracCat===k}">${l}</button>`).join("")}<button class="btn" data-pc="" aria-pressed="${!S.pracCat}">Any</button>`:"");
+  box.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{S.pracMode=b.dataset.pm;save();newQuiz()});
+  box.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{S.pracCat=b.dataset.pc||null;save();newQuiz()});
+  const t=iso(today()),p=(S.prac||{})[t]||{n:0,best:0};$("#pracStat").textContent=`Today: ${p.n} quiz${p.n===1?"":"zes"}${p.n?` · best ${p.best}/5`:""}`}
+async function newQuiz(){const mode=S.pracMode||"online";await getSample();renderPracBar();Object.assign(PR,{mode,i:0,pick:null,checked:false,score:0,log:[],credit:""});
+  try{if(mode==="online"){const r=await onlineQs();PR.qs=r.qs;PR.credit=r.credit}
+    else if(mode==="py")PR.qs=[...Array(5)].map(genPy);
+    else if(mode==="lessons"){const l=lessonQs();PR.qs=l.slice(0,5);while(PR.qs.length<5)PR.qs.push(genPy());if(l.length<5)PR.credit=`You've finished ${l.length} lesson${l.length===1?"":"s"}, so the rest are Python output questions.`}
+    else{const l=lessonQs().slice(0,2);PR.qs=shuf([...l,...[...Array(5-l.length)].map(genPy)])}}
+  catch(e){PR.qs=[...Array(5)].map(genPy);PR.credit=`Couldn't get an online quiz (${e.message}), so here's a Python one instead.`}
+  renderQuiz()}
+function renderQuiz(){const box=$("#pracBody");if(!box)return;
+  if(PR.i>=PR.qs.length){const n=PR.qs.length,sc=PR.score,t=iso(today());S.prac=S.prac||{};const p=S.prac[t]||{n:0,best:0};p.n++;p.best=Math.max(p.best,Math.round(sc/n*5));S.prac[t]=p;save();renderPracBar();renderHome();renderProg();
+    const xp=p.n<=3?10:0;
+    box.innerHTML=`<div class="done-screen">${pixSVG(sc>=n-1?"happy":sc>=2?"":"mad",96)}<h2>${sc} / ${n}</h2><p class="lead" style="margin:0 auto">${sc===n?"Perfect round!":sc>=n-1?"So close to perfect.":sc>=n/2?"Solid. Read the explanations for the ones you missed.":"Tough round. Every miss is a thing you'll now remember."}</p>
+      <div class="tiles"><div class="tile"><small>Score</small><b>${Math.round(sc/n*100)}%</b></div><div class="tile"><small>XP</small><b>+${xp}</b></div><div class="tile"><small>Today</small><b>${p.n}</b></div></div>
+      ${xp?"":`<p class="ev">XP for practice stops after 3 quizzes a day, but keep going if you like.</p>`}
+      <div class="controls" style="justify-content:center"><button class="big" id="pNew">New quiz</button></div>
+      <div style="text-align:left;max-width:760px;margin:22px auto 0">${PR.log.map((l,k)=>`<div class="card" style="margin-bottom:10px"><b>${l.ok?"✓":"✗"} ${k+1}. ${esc(l.q)}</b>${l.code?`<pre class="code">${esc(l.code)}</pre>`:""}<p class="ev">Answer: <b style="color:var(--text)">${esc(l.ans)}</b>${l.ok?"":` · you picked ${esc(l.you)}`}. ${esc(l.why)}</p></div>`).join("")}</div></div>`;
+    $("#pNew").onclick=newQuiz;if(sc===n)confetti();return}
+  const q=PR.qs[PR.i];
+  box.innerHTML=`<div class="lv-inner"><div class="lv-top" style="padding:0 0 10px"><div class="bar"><i style="width:${PR.i/PR.qs.length*100}%"></i></div><span class="chip">${PR.i+1} / ${PR.qs.length}</span></div>
+    <div class="lv-kicker">${esc(q.src)}${q.topic&&q.topic!==q.src?" · "+esc(q.topic):""}</div><h2 style="margin:4px 0 6px">${esc(q.q)}</h2>
+    ${q.code?`<pre class="code">${esc(q.code)}</pre>`:""}
+    <div class="opts">${q.o.map((o,k)=>`<button data-o="${k}" aria-pressed="${PR.pick===k}"><kbd>${k+1}</kbd><span style="white-space:pre-wrap;font-family:${q.code?"'Cascadia Mono',Consolas,monospace":"inherit"}">${esc(o)}</span></button>`).join("")}</div>
+    <div class="controls" style="margin-top:16px;justify-content:space-between"><p class="ev" id="pFb" style="flex:1;min-width:200px;margin:0"></p><button class="big" id="pGo" ${PR.pick===null?"disabled":""}>Check</button></div>
+    ${PR.credit?`<p class="lvl" style="margin-top:14px">${esc(PR.credit)}</p>`:""}</div>`;
+  box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(PR.checked)return;PR.pick=+b.dataset.o;box.querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#pGo").disabled=false;hap(8)});
+  $("#pGo").onclick=()=>{if(!PR.checked){PR.checked=true;const ok=PR.pick===q.a;if(ok)PR.score++;hap(ok?25:[40,40,40]);
+      PR.log.push({q:q.q,code:q.code,ans:q.o[q.a],you:q.o[PR.pick],ok,why:q.why});
+      box.querySelectorAll("[data-o]").forEach(b=>{const k=+b.dataset.o;if(k===q.a)b.classList.add("right");else if(k===PR.pick)b.classList.add("wrong")});
+      $("#pFb").innerHTML=`<b style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Correct!":"Not quite."}</b> ${esc(q.why)}`;$("#pGo").textContent=PR.i===PR.qs.length-1?"See score":"Next"}
+    else{PR.i++;PR.pick=null;PR.checked=false;renderQuiz();const wb=$("#practice .wbody");if(wb)wb.scrollTop=0}}}
 
 function renderAll(){renderToday();renderGoal();renderUnitCard();renderPath();renderMorePy();renderProg();renderDays();renderPyApp();renderHome();renderTasks();pushWidget()}
 renderAll();
