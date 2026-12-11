@@ -71,7 +71,7 @@ public class WidgetBridge extends Plugin {
         call.resolve();
     }
 
-    /** Opens the share menu with text, e.g. to send progress to the Claude app. */
+    /** Opens the share menu with text, e.g. to send progress to the user's AI app. */
     @PluginMethod
     public void share(PluginCall call) {
         Intent send = new Intent(Intent.ACTION_SEND);
