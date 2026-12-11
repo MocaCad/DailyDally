@@ -23,8 +23,11 @@ function readWav(buf) {
   if (!fmt || !data || fmt.bits !== 16) throw new Error("Expected a 16-bit WAV");
   const n = data.length / 2 / fmt.channels, out = new Float32Array(n);
   for (let i = 0; i < n; i++) { let s = 0; for (let c = 0; c < fmt.channels; c++) s += data.readInt16LE((i * fmt.channels + c) * 2); out[i] = s / fmt.channels / 32768; }
-  if (fmt.rate !== 16000) throw new Error("Expected 16 kHz, got " + fmt.rate);
-  return out;
+  if (fmt.rate === 16000) return out;
+  // Resample to the 16 kHz Whisper expects (linear; the app does this with OfflineAudioContext).
+  const m = Math.floor(n * 16000 / fmt.rate), res = new Float32Array(m), k = fmt.rate / 16000;
+  for (let i = 0; i < m; i++) { const x = i * k, j = Math.floor(x), f = x - j; res[i] = out[j] * (1 - f) + (out[Math.min(j + 1, n - 1)] || 0) * f; }
+  return res;
 }
 
 env.allowRemoteModels = false;
