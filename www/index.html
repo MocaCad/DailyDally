@@ -1879,7 +1879,7 @@ async function setupMic(){
   const READY=()=>({dict:"Tap the mic and speak. Your words are typed out live.",
     stt:"Tap the mic and speak. Your words are typed out each time you pause.",
     web:"Tap the mic and speak. Your words are typed out as you talk.",
-    rec:P.whis?"Tap the mic and speak. When you stop, DailyDally turns your speech into text on this device (no internet needed).":"Tap the mic to record yourself, then listen back and type your key points.",
+    rec:P.whis?`Tap the mic and speak. When you stop, DailyDally turns your speech into text on this device${C?" (no internet needed)":" (the first time, it downloads its 70 MB speech engine)"}.`:"Tap the mic to record yourself, then listen back and type your key points.",
     none:"No microphone here. Type your explanation below."})[mode];
   const showAlt=()=>{alt.hidden=!((mode==="stt"||mode==="web")&&P.canRec)};
   const setOn=v=>{on=v;btn.classList.toggle("rec",v);btn.innerHTML=v?ICONS.stop:ICONS.mic;btn.setAttribute("aria-label",v?"Stop":"Start recording");
@@ -1946,7 +1946,7 @@ async function micCheck(){const out=$("#micRep"),cp=$("#micCopy"),go=$("#micChk"
         add("Voice-typing app",s.voiceApp?"yes":"none")}}
     else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;add("Browser speech service",SR?"yes":"none");
       try{const p=await navigator.permissions.query({name:"microphone"});add("Mic permission",p.state)}catch(e){}}
-    const b=sttBroken();add("Live speech service",b?`skipped this week (${b.why})`:"will be tried first");
+    const b=sttBroken();add("Live speech service",b?`skipped this week: ${b.why.replace(/\.$/,"")}`:"will be tried first");
     const has=await STT.available();add("Built-in speech-to-text",has?"installed":"not in this version");
     if(has){add("Speech engine","starting…");const t=Date.now();
       try{await STT.call("load");lines.pop();add("Speech engine",`works (ready in ${((Date.now()-t)/1000).toFixed(1)} s)`)}catch(e){lines.pop();add("Speech engine","failed: "+e.message)}}
