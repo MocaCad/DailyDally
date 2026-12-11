@@ -10,7 +10,8 @@ async function load(base) {
     const { env, pipeline } = await import(base + "transformers.min.js");
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
-    env.localModelPath = base + "models/";
+    // A path on this site, not a full URL: transformers.js only checks local files for plain paths.
+    env.localModelPath = new URL(base).pathname + "models/";
     env.useBrowserCache = false;
     env.useWasmCache = false;
     const wasm = env.backends.onnx.wasm;
